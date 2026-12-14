@@ -5,6 +5,8 @@
   const CFG = window.RC_CONFIG;
   const I18N = window.RC_I18N;
   const TYPES = CFG.types, CARTON = CFG.carton, GST = CFG.gst / 100;
+  // Orders below ITEM_MIN.below (items total before GST) need ITEM_MIN.packets packets / boxes of every item.
+  const ITEM_MIN = CFG.itemMin || { below: 0, packets: 0 };
   const typeById = Object.fromEntries(TYPES.map((t) => [t.id, t]));
   const body = document.body;
   const BASE = body.dataset.base || './';
@@ -31,7 +33,7 @@
     const e = I18N.text[key];
     let s = e ? (e[L] || e.en) : key;
     for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(v);
-    return s;
+    return s.split('{itemN}').join(ITEM_MIN.packets).split('{itemBelow}').join('₹' + Number(ITEM_MIN.below).toLocaleString('en-IN'));
   }
   const catText = (id, i) => { const c = I18N.categories[id]; return c ? (c[L] || c.en)[i] : (i ? '' : tr('other')); };
   const catName = (id) => catText(id, 0);
@@ -422,7 +424,7 @@
     let priceHtml = '';
     if (rates) {
       priceHtml = it.rates.length
-        ? `<div class="v-rates">${it.rates.map((r) => rateRow(r)).join('')}</div><p class="muted small"><b>${esc(tr('noBreak'))}</b> ${esc(typeText())}</p>`
+        ? `<div class="v-rates">${it.rates.map((r) => rateRow(r)).join('')}</div><p class="muted small"><b>${esc(tr('noBreak'))}</b> ${esc(tr('itemMinShort'))} ${esc(typeText())}</p>`
         : `<p class="muted">${esc(tr('por'))} – <a href="${waUrl(`Hi, what is the rate for item ${title(it)}?`)}" target="_blank" rel="noopener">${esc(tr('askWa'))}</a>.</p>`;
     }
     const imgsHtml = `<div class="v-imgs">${it.imgs.map((im, i) => `<button type="button" data-photo="${it.id}" data-idx="${i}" aria-label="${esc(tr('lb.open'))} ${esc(title(it))} – ${i + 1}"><img src="${BASE}${im.f}" alt="${esc(title(it))} – ${i + 1}" width="${im.w}" height="${im.h}" decoding="async"${i ? ' loading="lazy"' : ''}></button>`).join('')}</div>`
@@ -475,7 +477,7 @@
         + `<div><span class="r-rate">${inr(u)}</span> ${esc(tr('perDozen'))} ${bulkHtml(r)}</div>${packHtml(r, u)}</div>`
         + `<div class="lb-act">${addCtl(r)}</div><div class="lb-inorder" data-inorder="${esc(r.key)}">${esc(inOrderText(r))}</div></div>`;
     }).join('');
-    if (list.length) h += `<p class="lb-note">${esc(tr('noBreak'))} ${esc(typeText())}</p>`;
+    if (list.length) h += `<p class="lb-note">${esc(tr('noBreak'))} ${esc(tr('itemMinShort'))} ${esc(typeText())}</p>`;
     $('#lb-panel').innerHTML = h;
   }
   function updateInOrder() {
@@ -499,6 +501,9 @@
       else if (!cc.ok) { o.sales = 'fit'; o.cartons = cc.cartons; o.need = cc.need; o.remove = cc.remove; }
       else { o.cartons = cc.cartons; o.handling = cc.cartons * CARTON.fee; }
     } else if (lines.length && subtotal < t.mov) o.block = 'mov'; // minimum is on the items total, before GST
+    // under ITEM_MIN.below: at least ITEM_MIN.packets of every item (from ITEM_MIN.below up, any quantity)
+    o.short = lines.length && subtotal < ITEM_MIN.below ? lines.filter((l) => l.n < ITEM_MIN.packets) : [];
+    if (o.short.length && !o.block) o.block = 'item';
     // the next cheaper level this customer could unlock by ordering more, and what it would save on this order
     o.next = TYPES.find((x) => x.open && rank(x) > rank(t));
     if (o.next && lines.length) o.save = subtotal - sumAt(lines, o.next);
@@ -513,6 +518,7 @@
     const c = o.kind && CARTON[o.kind], k = o.kind === 'box' ? 'Box' : 'Pkt', out = [];
     if (o.block === 'mov') out.push(['warn', tr('movNotice', { type: typeName(o.t.id), mov: inr0(o.t.mov), x: inr0(up10(o.t.mov - o.subtotal)) })]);
     if (o.block === 'carton') out.push(['warn', tr('cartonNeed' + k, { min: c.min, x: o.need })]);
+    if (o.short.length) out.push(['warn', tr('itemMinNotice', { items: o.short.map((l) => `${l.r.code} (${l.n})`).join(', ') })]);
     if (o.sales === 'mixed') out.push(['warn', tr('mixedNotice')]);
     if (o.sales === 'fit') out.push(['warn', tr('fitNotice' + k, { max: c.max, x: o.need, r: o.remove })]);
     if (o.cartons && !o.sales) out.push(['ok', tr('cartonOk', { c: o.cartons, fee: inr0(CARTON.fee) })]);
@@ -560,7 +566,7 @@
         + `<div class="r-act">${addCtl(l.r)}</div></div>`;
     }).join('')}</div>`
       + notes.map((n) => `<div class="notice ${n[0]}">${esc(n[1])}</div>`).join('')
-      + `<p class="notice nobreak">${esc(tr('noBreak'))}</p>`
+      + `<p class="notice nobreak">${esc(tr('noBreak'))} ${esc(tr('itemMinShort'))}</p>`
       + `<div class="totals"><div class="row"><span>${esc(tr('businessType'))}</span><span>${esc(typeName(o.base.id))}</span></div>`
       + `<div class="row"><span>${esc(tr('priceLevel'))}</span><span>${esc(typeName(o.t.id))}</span></div>`
       + `<div class="row"><span>${esc(countText(o.lines, ''))}</span><span>${o.packets}</span></div>`
@@ -574,7 +580,7 @@
       + `<label class="field"><span>${esc(tr('fCity'))}</span><input id="c-city" autocomplete="address-level2" value="${esc(cust.city || '')}" placeholder="${esc(tr('fCityPh'))}"></label>`
       + `<label class="field"><span>${esc(tr('fState'))}</span><select id="c-state" autocomplete="address-level1" required><option value="">${esc(tr('fStatePh'))}</option>`
       + STATES.map(([c, n]) => `<option value="${c}"${cust.state === c ? ' selected' : ''}>${esc(n)}</option>`).join('') + '</select></label>'
-      + `<button class="btn wa block" type="button" id="send-order"${o.block ? ' disabled' : ''}>${esc(tr(o.block ? 'sendBlocked' : o.sales ? 'sendSales' : ord && (ord.sent || ord.edit) ? 'sendUpdate' : 'send'))}</button>`
+      + `<button class="btn wa block" type="button" id="send-order"${o.block ? ' disabled' : ''}>${esc(tr(o.block === 'item' ? 'sendBlockedItem' : o.block ? 'sendBlocked' : o.sales ? 'sendSales' : ord && (ord.sent || ord.edit) ? 'sendUpdate' : 'send'))}</button>`
       + `<p class="muted small" style="margin-top:8px">${esc(tr('sendNote'))}</p>`
       + `<button class="link-btn" type="button" id="clear-order">${esc(tr('clear'))}</button>`;
     b.scrollTop = keepScroll;
@@ -667,7 +673,7 @@
     const note = $('#level-note');
     if (rates) {
       note.hidden = false;
-      note.innerHTML = `<b>${esc(tr('noBreak'))}</b> ${esc(typeText())}<br><b>${esc(tr('promo.title'))}</b> `
+      note.innerHTML = `<b>${esc(tr('noBreak'))}</b> ${esc(tr('itemMinShort'))} ${esc(typeText())}<br><b>${esc(tr('promo.title'))}</b> `
         + `<a href="${ratesUrl()}">${esc(tr('seeLevels'))}</a>`;
     }
   }
@@ -722,7 +728,7 @@
     $('.cart-count').hidden = !show;
     if (show) {
       $('#ob-total').textContent = inr0(o.total);
-      const state = o.block === 'mov' ? tr('obMin', { moq: inr0(o.t.mov) }) : o.block === 'carton' ? tr('obCarton')
+      const state = o.block === 'mov' ? tr('obMin', { moq: inr0(o.t.mov) }) : o.block === 'carton' ? tr('obCarton') : o.block === 'item' ? tr('obItemMin')
         : o.cartons && !o.sales ? tr('cartonsN', { c: o.cartons }) : (o.down ? '⚠️ ' : '') + typeName(o.t.id);
       $('#ob-meta').textContent = ` ${tr('inclGst')} · ${countText(o.lines, 'ob')} · ${state}`;
     }

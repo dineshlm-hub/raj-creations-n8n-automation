@@ -529,13 +529,15 @@ def render_pages(catalogue, fill):
         "types": config.BUSINESS_TYPES,
         "carton": config.CARTON,
         "gst": config.GST_PCT,
+        "itemMin": config.ITEM_MIN,
     }
 
     def page(template, out_path, **vars):
         html = (SRC / template).read_text(encoding="utf8")
         depth = len(out_path.relative_to(OUT).parts) - 1
         base = "../" * depth if depth else "./"
-        vars = {"head": shared, "header": header, "footer": footer, **fill, **vars}
+        vars = {"head": shared, "header": header, "footer": footer, **fill,
+                "item_n": config.ITEM_MIN["packets"], "item_below": f"₹{config.ITEM_MIN['below']:,}", **vars}
         for _ in range(2):  # partials may contain placeholders too
             for k, v in vars.items():
                 html = html.replace("{{" + k + "}}", str(v))

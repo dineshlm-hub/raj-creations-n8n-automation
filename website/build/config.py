@@ -33,4 +33,8 @@ BUSINESS_TYPES = [
 # Wholesale cartons: all boxes (scrunchies, rubber bands, bun donuts) or all packets (other items), never mixed.
 # A carton is exactly 90 boxes or exactly 70 packets. Mixed carts or any other quantity go to the sales associate.
 CARTON = {"box": {"min": 90, "max": 90}, "packet": {"min": 70, "max": 70}, "fee": 400}
+# Orders below "below" (items total before GST, at the customer's prices) need at least "packets" packets / boxes of
+# every item; from "below" up, any quantity of an item. The website stops such an order and says which items need more;
+# the texts on the site and in the bot's rate-list message say the same (bot: "Build Context" node in n8n).
+ITEM_MIN = {"below": 12000, "packets": 8}
 GST_PCT = 5
