@@ -44,9 +44,40 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", str(s).lower()).strip("-")
 
 
+def old_logo_boxes(page):
+    """Where the old Raj Creations logo is printed on a catalogue page: an embedded picture near the top of the page,
+    15–22 % of the page wide (top left on clutcher and scrunchie pages, top right on tie-bow pages). The WhatsApp and
+    Instagram icons and the red "R" badge are much smaller, so they are never matched."""
+    W, H = page.rect.width, page.rect.height
+    return [pymupdf.Rect(i["bbox"]) for i in page.get_image_info()
+            if i["bbox"][3] < H * 0.2 and 0.15 * W <= i["bbox"][2] - i["bbox"][0] <= 0.22 * W]
+
+
+def swap_logo(im, boxes, scale):
+    """Paint over the old logo with the page's own colour around it, and put the new logo (ink) in the same place."""
+    import numpy as np
+    a = np.asarray(im)
+    for b in boxes:
+        x0, y0, x1, y1 = (max(0, round(v * scale)) for v in (b.x0, b.y0, b.x1, b.y1))
+        x1, y1 = min(x1, im.width), min(y1, im.height)
+        ring = np.concatenate([a[max(0, y0 - 3):y0, x0:x1].reshape(-1, 3), a[y1:y1 + 3, x0:x1].reshape(-1, 3),
+                               a[y0:y1, max(0, x0 - 3):x0].reshape(-1, 3), a[y0:y1, x1:x1 + 3].reshape(-1, 3)])
+        bg = tuple(int(v) for v in np.median(ring, axis=0)) if len(ring) else (255, 255, 255)
+        im.paste(bg, (x0, y0, x1, y1))
+        logo = brand_logo("all")
+        logo.thumbnail((round((x1 - x0) * 0.94), round((y1 - y0) * 0.94)), Image.LANCZOS)
+        im.paste(logo, (x0 + (x1 - x0 - logo.width) // 2, y0 + (y1 - y0 - logo.height) // 2), logo)
+    return im
+
+
 def render_images(force):
-    """PDF page -> img/<cat>/<page>-t.webp (thumbnail) and -f.webp (full)."""
+    """PDF page -> img/<cat>/<page>-t.webp (thumbnail) and -f.webp (full), with the old logo replaced by the new one.
+    Every page is drawn again when the logo file changes (img/.pages-sig remembers which logo the pages have)."""
     sizes = {}
+    sig_file = OUT / "img" / ".pages-sig"
+    sig = hashlib.md5(LOGO_SRC.read_bytes() + b"swap-v1").hexdigest()
+    if not sig_file.exists() or sig_file.read_text().strip() != sig:
+        force = True
     for cat in CATEGORIES:
         doc = pymupdf.open(ROOT / cat["pdf"])
         out_dir = OUT / "img" / cat["id"]
@@ -60,86 +91,91 @@ def render_images(force):
                 continue
             pix = page.get_pixmap(matrix=pymupdf.Matrix(FULL_W / w, FULL_W / w))
             im = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
+            boxes = old_logo_boxes(page)
+            if len(boxes) != 1:
+                print(f"  NOTE {cat['id']} p{page_no}: {len(boxes)} logo pictures found (expected 1)")
+            im = swap_logo(im, boxes, FULL_W / w)
             im.save(full, "WEBP", quality=72, method=6)
             t = im.resize((THUMB_W, round(THUMB_W * im.height / im.width)), Image.LANCZOS)
             t.save(thumb, "WEBP", quality=68, method=6)
             print(f"  rendered {cat['id']} p{page_no}")
+    sig_file.write_text(sig)
     return sizes
 
 
+LOGO_SRC = SRC / "brand" / "raj-creations-logo.png"   # the master logo: cream artwork on black (Dec 2026)
+INK = (0x24, 0x1c, 0x22)                                  # the site's ink colour, for the logo on light backgrounds
+CREAM = (0xEC, 0xE8, 0xD8)                                # the logo's own cream, on black
+
+
+def brand_logo(part="all", color=INK):
+    """The new Raj Creations logo as a transparent RGBA image in one colour: part "all" (RC mark + "RAJ CREATIONS")
+    or "mark" (the RC mark only). Made from the master file's brightness, so the edges stay smooth."""
+    import numpy as np
+    a = np.asarray(Image.open(LOGO_SRC).convert("L")).astype(float)
+    alpha = np.clip((a - 18) / (225 - 18), 0, 1)
+    rows = np.where((alpha > 0.25).sum(axis=1) > 0)[0]
+    if part == "mark":  # the mark ends at the empty rows above the lettering
+        prof = (alpha > 0.25).sum(axis=1)
+        empty = [y for y in range(rows.min(), rows.max()) if prof[y] == 0]
+        alpha = alpha[: empty[0]] if empty else alpha
+    ys, xs = np.where(alpha > 0.05)
+    alpha = alpha[ys.min(): ys.max() + 1, xs.min(): xs.max() + 1]
+    rgba = np.zeros(alpha.shape + (4,), dtype=np.uint8)
+    rgba[..., 0], rgba[..., 1], rgba[..., 2] = color
+    rgba[..., 3] = (alpha * 255).round().astype(np.uint8)
+    return Image.fromarray(rgba, "RGBA")
+
+
+def on_background(img, size, bg, fill):
+    """img centred on a size x size square of colour bg, taking up `fill` of the square."""
+    sq = Image.new("RGB", (size, size), bg)
+    m = img.copy()
+    m.thumbnail((round(size * fill), round(size * fill)), Image.LANCZOS)
+    sq.paste(m, ((size - m.width) // 2, (size - m.height) // 2), m)
+    return sq
+
+
 def render_logo():
-    """Crop the Raj Creation logo from the top-left of the first clutchers page."""
+    """assets/logo.webp: the full new logo in ink on a transparent background."""
     out = OUT / "assets" / "logo.webp"
-    if out.exists():
-        return
-    doc = pymupdf.open(ROOT / CATEGORIES[0]["pdf"])
-    page = doc[0]
-    clip = pymupdf.Rect(0, 0, page.rect.width * 0.26, page.rect.height * 0.105)
-    pix = page.get_pixmap(clip=clip, matrix=pymupdf.Matrix(4, 4))
-    im = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
-    # trim white border
-    bg = Image.new("RGB", im.size, (255, 255, 255))
-    from PIL import ImageChops
-    box = ImageChops.difference(im, bg).convert("L").point(lambda p: 255 if p > 24 else 0).getbbox()
-    if box:
-        pad = 8
-        im = im.crop((max(box[0] - pad, 0), max(box[1] - pad, 0), min(box[2] + pad, im.width), min(box[3] + pad, im.height)))
-    im.thumbnail((360, 200))
     out.parent.mkdir(parents=True, exist_ok=True)
-    im.save(out, "WEBP", quality=90)
+    img = brand_logo("all")
+    img.thumbnail((360, 220), Image.LANCZOS)
+    img.save(out, "WEBP", quality=90)
 
 
 def render_logo_mark():
-    """The RC monogram from the catalogue logo, on a transparent background (the name is set as text on the site)."""
+    """assets/logo-mark.webp: the RC mark of the new logo in ink, transparent, for the site header
+    (the name is set as text next to it). 104 x 85 canvas, shown at about 52 x 42 px."""
     out = OUT / "assets" / "logo-mark.webp"
-    if out.exists():
-        return
-    img = monogram()
-    img.thumbnail((104, 90), Image.LANCZOS)  # shown about 52 x 42 px: twice that is sharp on phones
-    img.save(out, "WEBP", quality=82, method=6)
+    mark = brand_logo("mark")
+    mark.thumbnail((104, 85), Image.LANCZOS)
+    canvas = Image.new("RGBA", (104, 85), (0, 0, 0, 0))
+    canvas.paste(mark, ((104 - mark.width) // 2, (85 - mark.height) // 2), mark)
+    canvas.save(out, "WEBP", quality=82, method=6)
 
 
 def render_logo_pdf():
-    """Logo for the bot's PDF order confirmation: the RC monogram with the name set underneath
-    (the catalogue logo spells the name "Raj Creations"; the company name is "Raj Creation")."""
-    from PIL import ImageDraw, ImageFont
+    """Logo for the bot's PDF order confirmation (PDFs need JPEG): the full new logo in ink on white."""
     out = OUT / "assets" / "logo-pdf.jpg"
-    mark = monogram()
-    mark.thumbnail((400, 230), Image.LANCZOS)
-    font = ImageFont.truetype(str(SRC / "assets" / "fonts" / "playfair-latin.woff2"), 62)
-    font.set_variation_by_name("SemiBold")
-    name, spacing, ink = "RAJ CREATION", 6, (0x24, 0x1c, 0x22)
-    widths = [font.getlength(ch) for ch in name]
-    text_w = sum(widths) + spacing * (len(name) - 1)
-    pad, gap, text_h = 24, 22, 62
-    w = round(max(mark.width, text_w) + 2 * pad)
-    h = pad + mark.height + gap + text_h + 18 + pad
-    im = Image.new("RGB", (w, h), (255, 255, 255))
-    im.paste(mark, ((w - mark.width) // 2, pad), mark)
-    d = ImageDraw.Draw(im)
-    x, y = (w - text_w) / 2, pad + mark.height + gap
-    for ch, cw in zip(name, widths):
-        d.text((x, y), ch, font=font, fill=ink)
-        x += cw + spacing
-    line_y = y + text_h + 10
-    d.line(((w - text_w) / 2, line_y, (w + text_w) / 2, line_y), fill=ink, width=3)
+    logo = brand_logo("all")
+    logo.thumbnail((560, 340), Image.LANCZOS)
+    pad = 24
+    im = Image.new("RGB", (logo.width + 2 * pad, logo.height + 2 * pad), (255, 255, 255))
+    im.paste(logo, (pad, pad), logo)
     im.save(out, "JPEG", quality=90)
     return out
 
 
 def render_app_icons():
     """Icons and manifest for installing the site as an app from Chrome ("Install app" / "Add to Home screen"):
-    the RC monogram on the site's cream background. "maskable" icons keep the mark inside the central safe zone,
+    the RC mark of the new logo, cream on black. "maskable" icons keep the mark inside the central safe zone,
     because Android crops them to a circle or rounded square."""
-    bg = (0xFA, 0xF6, 0xF1)
-    mark = monogram()
+    mark = brand_logo("mark", CREAM)  # the new logo's own colours: cream on black
     def icon(size, fill, name, fmt="PNG"):
-        im = Image.new("RGB", (size, size), bg)
-        m = mark.copy()
-        m.thumbnail((round(size * fill), round(size * fill)), Image.LANCZOS)
-        im.paste(m, ((size - m.width) // 2, (size - m.height) // 2), m)
         out = OUT / "assets" / name
-        im.save(out, fmt)
+        on_background(mark, size, (0, 0, 0), fill).save(out, fmt)
         return f"/assets/{name}?v={ver(out)}"
     icons = [
         {"src": icon(192, 0.74, "icon-192.png"), "sizes": "192x192", "type": "image/png", "purpose": "any"},
@@ -147,6 +183,7 @@ def render_app_icons():
         {"src": icon(512, 0.56, "icon-maskable-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
     ]
     apple = icon(180, 0.7, "apple-touch-icon.png")
+    favicon = icon(64, 0.8, "favicon.png")
     manifest = {
         "id": "/",
         "name": "Raj Creation – Wholesale Hair Accessories",
@@ -174,7 +211,7 @@ def render_app_icons():
                           description="Raj Creation wholesale rate list – order on WhatsApp.")
     (rates_dir / "app.webmanifest").write_text(json.dumps(rates_manifest, ensure_ascii=False, indent=1), encoding="utf8")
     shutil.copy(SRC / "offline.html", OUT / "offline.html")
-    return {"manifest": f"/manifest.webmanifest?v={ver(OUT / 'manifest.webmanifest')}", "apple_icon": apple,
+    return {"manifest": f"/manifest.webmanifest?v={ver(OUT / 'manifest.webmanifest')}", "apple_icon": apple, "favicon": favicon,
             "manifest_rates": f"{rates_url}app.webmanifest?v={ver(rates_dir / 'app.webmanifest')}"}
 
 
@@ -196,40 +233,6 @@ def write_service_worker(catalogue, fill, nav):
     assert config.PRICE_TOKEN not in js, "the secret rate-list link must not be in sw.js"
     (OUT / "sw.js").write_text(js, encoding="utf8")
     return len(core), len(photos)
-
-
-def monogram():
-    """The RC monogram cut out of the catalogue logo at full resolution (RGBA, ink on transparent)."""
-    import numpy as np
-    from scipy import ndimage
-    doc = pymupdf.open(ROOT / CATEGORIES[0]["pdf"])
-    page = doc[0]
-    clip = pymupdf.Rect(0, 0, page.rect.width * 0.26, page.rect.height * 0.105)
-    pix = page.get_pixmap(clip=clip, matrix=pymupdf.Matrix(8, 8))
-    a = np.asarray(Image.open(io.BytesIO(pix.tobytes("png"))).convert("L")).astype(float)
-    bg = np.percentile(a, 90)
-    ink = np.clip((bg - a) / (bg - 40), 0, 1)
-    ink[(ink > 0.5).mean(axis=1) > 0.35] = 0                     # the underline under the name
-    ys, xs = np.where(ink > 0.15)
-    ink = ink[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    prof = (ink > 0.3).sum(axis=1)
-    h = ink.shape[0]
-    split = min(range(int(h * 0.6), int(h * 0.8)), key=lambda y: prof[y])  # gap above "RAJ CREATIONS"
-    mark = ink[:split].copy()
-    mark[mark < 0.22] = 0
-    lab, n = ndimage.label(mark > 0.3)
-    keep = np.zeros(n + 1, bool)
-    for i in range(1, n + 1):
-        yy, _ = np.where(lab == i)
-        keep[i] = not (yy.mean() > mark.shape[0] * 0.88 and len(yy) < 2000)  # bits of the name's first letter
-    mask = keep[lab] | (ndimage.binary_dilation(keep[lab], iterations=2) & (mark > 0))
-    mark = np.clip((np.where(mask, mark, 0) - 0.22) / 0.6, 0, 1)
-    ys, xs = np.where(mark > 0.05)
-    mark = mark[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    rgba = np.zeros(mark.shape + (4,), dtype=np.uint8)
-    rgba[..., 0], rgba[..., 1], rgba[..., 2] = 0x24, 0x1c, 0x22
-    rgba[..., 3] = (mark * 255).astype(np.uint8)
-    return Image.fromarray(rgba, "RGBA")
 
 
 PHOTO_EXT = {".jpg", ".jpeg", ".png", ".webp"}
@@ -260,7 +263,7 @@ def render_photos():
         exact.setdefault(norm(r["Code"]), r)
         for k in code_keys(r["Code"]):
             loose.setdefault(k, []).append(r)
-    found, unmatched = {}, []
+    found, unmatched, seen = {}, [], {}
     files = sorted((f for d in photo_dirs() for f in d.rglob("*") if f.suffix.lower() in PHOTO_EXT),
                    key=lambda f: (f.stem.lower(), str(f)))
     def find(code):
@@ -288,34 +291,52 @@ def render_photos():
             unmatched.append(f.name)
             continue
         key = (cat, code)
+        digest = hashlib.md5(f.read_bytes()).hexdigest()
+        if digest in seen.setdefault(key, set()):
+            continue  # the same picture twice ("1105.jpeg" and "1105 (2).jpeg")
+        seen[key].add(digest)
         n = len(found.get(key, [])) + 1
         name = f"x-{slug(key[1])}" + (f"-{n}" if n > 1 else "")
         out_dir = OUT / "img" / cat
         out_dir.mkdir(parents=True, exist_ok=True)
         full, thumb = out_dir / f"{name}-f.webp", out_dir / f"{name}-t.webp"
-        from PIL import ImageOps
-        if not (full.exists() and thumb.exists() and full.stat().st_mtime >= f.stat().st_mtime):
-            im = ImageOps.exif_transpose(Image.open(f)).convert("RGB")
-            if im.width > FULL_W:
-                im = im.resize((FULL_W, round(FULL_W * im.height / im.width)), Image.LANCZOS)
-            im.save(full, "WEBP", quality=72, method=6)
-            im.resize((THUMB_W, round(THUMB_W * im.height / im.width)), Image.LANCZOS).save(thumb, "WEBP", quality=68, method=6)
-            print(f"  photo {f.name} -> {key[1]}")
-        w, h = Image.open(full).size
-        found.setdefault(key, []).append({"t": f"img/{cat}/{name}-t.webp", "f": f"img/{cat}/{name}-f.webp", "w": w, "h": h})
+        im = standard_photo(f)
+        im.save(full, "WEBP", quality=72, method=6)
+        im.resize((THUMB_W, round(THUMB_W * PHOTO_H / PHOTO_W)), Image.LANCZOS).save(thumb, "WEBP", quality=68, method=6)
+        found.setdefault(key, []).append({"t": f"img/{cat}/{name}-t.webp", "f": f"img/{cat}/{name}-f.webp", "w": PHOTO_W, "h": PHOTO_H})
+    print(f"  {sum(len(v) for v in found.values())} folder photos for {len(found)} items")
     return found, unmatched
 
 
+PHOTO_W, PHOTO_H = 1200, 1600  # every folder photo: the same 3:4 portrait size
+
+
+def standard_photo(path):
+    """A folder photo in the standard format: 3:4 portrait, 1200 x 1600. Nothing is cut off: a photo of another shape
+    is centred and the space around it is filled with the photo's own background colour (taken from its edges)."""
+    import numpy as np
+    from PIL import ImageOps
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    a = np.asarray(im)
+    edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    bg = tuple(int(x) for x in np.median(edge, axis=0))
+    scale = min(PHOTO_W / im.width, PHOTO_H / im.height)
+    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+    canvas = Image.new("RGB", (PHOTO_W, PHOTO_H), bg)
+    canvas.paste(im, ((PHOTO_W - im.width) // 2, (PHOTO_H - im.height) // 2))
+    return canvas
+
+
 def add_photos(catalogue, found):
-    """Put the folder photos on the catalogue: as extra photos of an item that already has a catalogue page,
-    or as a new item at the end of its category."""
+    """Put the folder photos on the catalogue: first, before the catalogue page, on an item that already has a catalogue
+    page (the real product photo is what customers see first), or as a new item at the end of its category."""
     links = {(str(r.get("Code", "")).strip()): norm(r.get("Catalogue item", "")) for r in build_rates()}
     for (cat, code), imgs in found.items():
         c = next(x for x in catalogue["categories"] if x["id"] == cat)
         want = {links.get(code) or "", norm(code)} - {""}
         it = next((i for i in c["items"] if want & {norm(x) for x in i["codes"]}), None)
         if it:
-            it["imgs"].extend(imgs)
+            it["imgs"][:0] = imgs
         else:
             desc = next((str(r.get("Description") or "") for r in build_rates() if str(r.get("Code", "")).strip() == code), "")
             desc = desc or NEW_ITEMS.get(code, ("", ""))[1]

@@ -4,7 +4,7 @@
 // - Pages and data (catalogue, rates, the Google Sheet prices): from the internet when there is a connection, saved
 //   every time; without internet the last saved copy is used (the page then says it is offline).
 // - Scripts, fonts and photos have a version in their link (?v=…), so a saved copy is always the right one.
-// - The installed app saves all catalogue photos once in the background (about 7 MB); a website visitor only keeps
+// - The installed app saves all catalogue photos once in the background (about 11 MB); a website visitor only keeps
 //   the photos they looked at. Big zoom photos are saved when opened.
 // The secret rate-list link is never written in this file (anyone can read it): that page is saved once it is opened.
 const VERSION = '__VERSION__';

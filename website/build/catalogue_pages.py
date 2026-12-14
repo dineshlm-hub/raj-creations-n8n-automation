@@ -4,8 +4,8 @@ Codes were read from the PDF text; six clutcher pages carry the code only inside
 the photo, so those were typed in by hand. Edit this file when a catalogue changes,
 then run build.py again.
 
-Pages of items that are not on the rate list (RC 307, RC 271) are left out, so they are not
-on the site. RC 200, 959, 968 and RC 262 are back since 29 Oct 2026: the merged rate list has them.
+RC 200, 959, 968 and RC 262 are back since 29 Oct 2026 and RC 307 and RC 271 since Dec 2026:
+the rate lists price them again.
 """
 
 CATEGORIES = [
@@ -125,9 +125,11 @@ PAGES = {
         (1, ["RC 258"], "More than 3 designs available"),
         (2, ["RC 259"], "4 colour range available"),
         (3, ["RC 278"], "6 designs available"),
+        (4, ["RC 307"], "4 colour range available"),
         (5, ["RC 252"], "3 colour range available"),
         (6, ["RC 267"], "More than 4 designs available"),
         (7, ["RC 253"], "More than 2 colour range available"),
+        (8, ["RC 271"], "4 colour range available"),
         (9, ["RC 274"], "More than 3 colour / design range available"),
         (10, ["RC 274"], "More than 3 colour / design range available"),
         (11, ["RC 275"], "More than 4 colour / design range available"),
