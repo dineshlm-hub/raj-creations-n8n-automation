@@ -105,7 +105,7 @@
   const drafts = {};          // unsent reply text per chat, kept while switching chats
   let sending = false;
   const isMine = (t) => t.assignee && session && t.assignee === session.name;
-  const needsReply = (t) => t.status !== 'done' && t.last_dir === 'in';
+  const needsReply = (t) => t.status !== 'done' && (t.last_human_dir || t.last_dir) === 'in'; // the bot answering doesn't count as a reply
   const windowLeft = (t) => (t.last_in_ms ? t.last_in_ms + WINDOW_MS - now() : -1);
 
   function visible() {

@@ -4,16 +4,25 @@
   "active": true,
   "publicationStatus": {
     "status": "published",
-    "versionId": "be00ed4d-dbe4-4f5c-a758-c75addc06212",
-    "liveVersionId": "be00ed4d-dbe4-4f5c-a758-c75addc06212"
+    "versionId": "dea4ca90-bb59-40f5-b560-9313c4b5517a",
+    "liveVersionId": "dea4ca90-bb59-40f5-b560-9313c4b5517a",
+    "pendingVersionId": null,
+    "triggers": [
+      {
+        "nodeId": "06c44974-ed2d-41d5-b45a-d3269d0f740d",
+        "status": "activated",
+        "errorMessage": null
+      }
+    ],
+    "errorMessage": null
   },
   "isArchived": false,
-  "versionId": "be00ed4d-dbe4-4f5c-a758-c75addc06212",
-  "activeVersionId": "be00ed4d-dbe4-4f5c-a758-c75addc06212",
-  "triggerCount": 0,
+  "versionId": "dea4ca90-bb59-40f5-b560-9313c4b5517a",
+  "activeVersionId": "dea4ca90-bb59-40f5-b560-9313c4b5517a",
+  "triggerCount": 1,
   "nodeCount": 33,
   "createdAt": "2026-12-23T11:22:19.028Z",
-  "updatedAt": "2026-12-23T11:23:32.225Z",
+  "updatedAt": "2026-12-23T11:54:24.256Z",
   "settings": {
     "executionOrder": "v1",
     "availableInMCP": true
@@ -1619,7 +1628,7 @@
         80
       ],
       "parameters": {
-        "jsCode": "// What the desk page gets back. A reply WhatsApp refused is reported, so the text stays in the box.\nconst h = $('Handle').first().json;\nconst res = Object.assign({}, h.res, { now: Date.now() });\nif (h.send) {\n  let r = {};\n  try { r = $('Send WhatsApp').first().json || {}; } catch (e) { r = {}; }\n  if (!(r.messages && r.messages[0] && r.messages[0].id)) {\n    const e = r.error || {};\n    res.ok = false; res.error = 'send';\n    res.message = e.code === 131047 ? 'WhatsApp refused it: more than 24 hours since the customer last wrote.'\n      : 'WhatsApp did not accept the message' + (e.message ? ' (' + String(e.message).slice(0, 120) + ')' : '') + '.';\n  }\n}\nreturn [{ json: res }];\n"
+        "jsCode": "// What the desk page gets back. A reply WhatsApp refused is reported, so the text stays in the box.\nconst h = $('Handle').first().json;\nconst res = Object.assign({}, h.res, { now: Date.now() });\nif (h.send) {\n  let r = {};\n  try { r = $('Send WhatsApp').first().json || {}; } catch (e) { r = {}; }\n  if (!(r.messages && r.messages[0] && r.messages[0].id)) {\n    const e = r.error || {};\n    res.ok = false; res.error = 'send';\n    res.message = e.code === 131047 ? 'WhatsApp refused it: more than 24 hours since the customer last wrote.'\n      : 'WhatsApp did not accept the message' + (e.message ? ' (' + String(e.message).slice(0, 120) + ')' : '') + '.';\n  }\n}\n// \"Needs reply\": who wrote last, not counting the bot's own answers (the bot answers almost every message).\nconst rows = (name) => { try { return $(name).all().map((i) => i.json).filter((m) => m && m.thread_id); } catch (e) { return []; } };\nfunction humanDir(list, id) {\n  let dir = '', ms = -1;\n  for (const m of list) if (m.thread_id === id && !(m.dir === 'out' && m.by === 'bot') && (Number(m.ms) || 0) >= ms) { ms = Number(m.ms) || 0; dir = m.dir; }\n  return dir;\n}\nif (Array.isArray(res.threads)) { const all = rows('Recent Messages'); for (const t of res.threads) t.last_human_dir = humanDir(all, t.id); }\nif (res.thread && res.thread.id) res.thread.last_human_dir = humanDir(rows('This Thread'), res.thread.id);\nif (h.send && res.ok && res.thread) res.thread.last_human_dir = 'out';\nreturn [{ json: res }];\n"
       }
     },
     {
@@ -1648,7 +1657,9 @@
     }
   ],
   "nodeGroups": [],
-  "activeVersion": null,
+  "activeVersion": {
+    "sameAsDraft": true
+  },
   "meta": {
     "aiBuilderAssisted": true,
     "builderVariant": "mcp"
