@@ -14,6 +14,7 @@ RATES_CSV_URL = "https://docs.google.com/spreadsheets/d/1a1nFUrQZUjyx6uZYUQUAbxS
 # Mahek's order page (rajcreation.info/orders/) talks to this n8n webhook (workflow "RC - Order Portal").
 # The page itself holds no secrets: Mahek logs in with a one-time code sent to her WhatsApp.
 PORTAL_API = "https://gadaironman.app.n8n.cloud/webhook/rc-portal"
+DESK_API = "https://gadaironman.app.n8n.cloud/webhook/rc-desk"  # the desk (rajcreation.info/desk/): n8n workflow "RC - Desk API"
 
 BOT_WHATSAPP = "919322702543"   # orders and the WhatsApp button go to the bot number
 PHONE_DISPLAY = "+91 91122 96139"
