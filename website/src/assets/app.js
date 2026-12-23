@@ -159,13 +159,26 @@
         const r = await fetch(src.csv, { cache: 'no-cache' });
         if (r.ok) {
           const data = parseCSV(await r.text());
-          const head = data.shift().map((h) => h.trim());
+          const head = data.shift().map((h) => canonHead(h));
           rows = data.map((d) => Object.fromEntries(head.map((h, i) => [h, d[i] ?? ''])));
         }
       } catch { /* fall back to the copy uploaded with the site */ }
     }
     if (!rows) { try { rows = await getJSON(dir + 'rates.json'); } catch { rows = []; } }
+    let out = rateRows(rows);
+    // A broken sheet (wrong tab imported, headings deleted, rows emptied) must not empty the shop:
+    // with fewer than 10 usable rows from the sheet, the copy uploaded with the site is used instead.
+    if (out.length < 10 && src.csv) {
+      try { const backup = rateRows(await getJSON(dir + 'rates.json')); if (backup.length > out.length) out = backup; } catch { /* keep what we have */ }
+    }
+    return out;
+  }
 
+  // Sheet headings as the site expects them, whatever their case or spacing ("rate per  Dozen" = "Rate per dozen").
+  const HEADS = ['Code', 'Description', 'Category', 'Rate per dozen', 'Packet (dozen)', 'Catalogue item', 'Show'];
+  const canonHead = (h) => { const k = String(h).toLowerCase().replace(/\s+/g, ' ').trim(); return HEADS.find((x) => x.toLowerCase() === k) || String(h).trim(); };
+
+  function rateRows(rows) {
     const out = [], seen = {};
     for (const r of rows) {
       const code = String(r['Code'] ?? '').trim();
@@ -202,9 +215,7 @@
     });
     for (const it of items) it.rates = rates.filter((r) => r.item === it); // sorted: RT-1, RT-2 … RT-10
     rateByKey = Object.fromEntries(rates.map((r) => [r.key, r]));
-    shownMemo = null;
-    for (const k of Object.keys(cart)) if (!rateByKey[k]) delete cart[k];
-    store.set('rc_cart', cart);
+    shownMemo = null; // saved items that are no longer sold are taken out by dropGone(), which tells the customer
   }
 
   // ---------- pricing ----------
@@ -271,6 +282,7 @@
 
   function setQty(key, n, quiet) { // returns the price-level message, if the level changed (shown as a toast unless quiet)
     n = Math.max(0, Math.min(999, Math.floor(n)));
+    if (!n && cart[key] && rateByKey[key]) toast(tr('removed', { code: rateByKey[key].code }));
     const before = shownType();
     if (n) cart[key] = n; else delete cart[key];
     store.set('rc_cart', cart);
@@ -427,6 +439,8 @@
         ? `<div class="v-rates">${it.rates.map((r) => rateRow(r)).join('')}</div><p class="muted small"><b>${esc(tr('noBreak'))}</b> ${esc(tr('itemMinShort'))} ${esc(typeText())}</p>`
         : `<p class="muted">${esc(tr('por'))} – <a href="${waUrl(`Hi, what is the rate for item ${title(it)}?`)}" target="_blank" rel="noopener">${esc(tr('askWa'))}</a>.</p>`;
     }
+    if (!rates) priceHtml = `<a class="btn wa block" href="${waUrl(`Hi, please share the rate for item ${title(it)}.`)}" target="_blank" rel="noopener">${esc(tr('askRate', { code: title(it) }))}</a>`;
+    priceHtml += `<button class="link-btn v-share" type="button" data-share="${it.id}">${esc(tr('share'))}</button>`;
     const imgsHtml = `<div class="v-imgs">${it.imgs.map((im, i) => `<button type="button" data-photo="${it.id}" data-idx="${i}" aria-label="${esc(tr('lb.open'))} ${esc(title(it))} – ${i + 1}"><img src="${BASE}${im.f}" alt="${esc(title(it))} – ${i + 1}" width="${im.w}" height="${im.h}" decoding="async"${i ? ' loading="lazy"' : ''}></button>`).join('')}</div>`
       + `<p class="v-hint">${esc(tr('tapPhoto'))}</p>`;
     // one or two prices fit above the photo; longer lists (e.g. 9 bun donut sizes) go below it
@@ -440,6 +454,15 @@
     $('#v-prev').disabled = vIdx === 0;
     $('#v-next').disabled = vIdx === vList.length - 1;
     if (PAGE === 'category' && it.cat === CAT) history.replaceState(null, '', `#${it.id}`);
+  }
+
+  // Share an item with someone: the phone's share menu, or WhatsApp where there is none. The link is the public
+  // catalogue page (never the private rate-list link).
+  function shareItem(it) {
+    if (!it) return;
+    const url = `${location.origin}${BASE}${it.cat}/#${it.id}`, text = tr('shareText', { code: title(it) });
+    if (navigator.share) { navigator.share({ title: title(it), text, url }).catch(() => {}); return; }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank', 'noopener');
   }
 
   // ---------- photo view ----------
@@ -576,8 +599,8 @@
       + `<div class="row gst"><span>${esc(tr('gstRow', { p: CFG.gst }))}</span><span>+ ${inr(o.gst)}</span></div>`
       + `<div class="row grand"><span>${esc(tr('totalIncl'))}</span><span>${inr(o.total)}</span></div></div>`
       + `<p class="notice ship">${esc(tr('shipNote'))}</p>`
-      + `<label class="field"><span>${esc(tr('fName'))}</span><input id="c-name" autocomplete="organization" value="${esc(cust.name || '')}" placeholder="${esc(tr('fNamePh'))}"></label>`
-      + `<label class="field"><span>${esc(tr('fCity'))}</span><input id="c-city" autocomplete="address-level2" value="${esc(cust.city || '')}" placeholder="${esc(tr('fCityPh'))}"></label>`
+      + `<label class="field"><span>${esc(tr('fName'))}</span><input id="c-name" autocomplete="organization" maxlength="60" required value="${esc(cust.name || '')}" placeholder="${esc(tr('fNamePh'))}"></label>`
+      + `<label class="field"><span>${esc(tr('fCity'))}</span><input id="c-city" autocomplete="address-level2" maxlength="40" required value="${esc(cust.city || '')}" placeholder="${esc(tr('fCityPh'))}"></label>`
       + `<label class="field"><span>${esc(tr('fState'))}</span><select id="c-state" autocomplete="address-level1" required><option value="">${esc(tr('fStatePh'))}</option>`
       + STATES.map(([c, n]) => `<option value="${c}"${cust.state === c ? ' selected' : ''}>${esc(n)}</option>`).join('') + '</select></label>'
       + `<button class="btn wa block" type="button" id="send-order"${o.block ? ' disabled' : ''}>${esc(tr(o.block === 'item' ? 'sendBlockedItem' : o.block ? 'sendBlocked' : o.sales ? 'sendSales' : ord && (ord.sent || ord.edit) ? 'sendUpdate' : 'send'))}</button>`
@@ -588,12 +611,30 @@
 
   // The order message stays in English: the WhatsApp bot reads it ("NEW ORDER", "Order ID:", "TOTAL:").
   // No emoji before "NEW ORDER": WhatsApp Desktop turns some emoji in a wa.me link into "�".
-  function orderMessage(id, update) {
+  // Name / shop and city are needed for the bill: an empty or nonsense field is marked and the order is not sent.
+  function checkFields() {
+    const f = [['c-name', 'nameNeeded', (v) => v.replace(/[^\p{L}\p{N}]/gu, '').length >= 2],
+      ['c-city', 'cityNeeded', (v) => v.replace(/[^\p{L}]/gu, '').length >= 2],
+      ['c-state', 'stateNeeded', (v) => !!v]];
+    let first = null;
+    for (const [id, key, ok] of f) {
+      const el = $('#' + id), bad = !ok(el.value.trim());
+      el.toggleAttribute('aria-invalid', bad);
+      const lab = el.closest('label'), old = lab.querySelector('.field-err');
+      if (old) old.remove();
+      if (bad) { lab.insertAdjacentHTML('beforeend', `<span class="field-err">${esc(tr(key))}</span>`); first = first || el; }
+    }
+    if (first) { first.focus(); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); toast(tr(first.id === 'c-state' ? 'stateNeeded' : 'fieldsNeeded')); return false; }
+    return true;
+  }
+
+  function orderMessage(id, update, compact = false) {
     const o = orderSummary(), c = o.kind && CARTON[o.kind];
-    const name = ($('#c-name')?.value || '').trim(), city = ($('#c-city')?.value || '').trim(), state = $('#c-state')?.value || '';
+    const clean = (v) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60); // one line: the bot reads the message line by line
+    const name = clean($('#c-name')?.value), city = clean($('#c-city')?.value), state = $('#c-state')?.value || '';
     const lines = o.lines.map((l, i) => {
       const u = unit(l.r, o.t);
-      return `${i + 1}) ${l.r.code}${l.r.desc ? ` (${l.r.desc})` : ''} – ${l.n} ${isBox(l.r) ? 'box' : 'pkt'} × ${l.r.pkt} dz × ${inr(u)} = ${inr(l.n * l.r.pkt * u)}`;
+      return `${i + 1}) ${l.r.code}${l.r.desc && !compact ? ` (${l.r.desc})` : ''} – ${l.n} ${isBox(l.r) ? 'box' : 'pkt'} × ${l.r.pkt} dz × ${inr(u)} = ${inr(l.n * l.r.pkt * u)}`;
     });
     const units = o.kind === 'box' ? 'boxes' : 'packets';
     const sales = o.sales === 'mixed' ? 'NEEDS SALES ASSOCIATE: boxes and packets are mixed – they cannot share a carton.'
@@ -778,6 +819,8 @@
       const ph = t.closest('[data-photo]');
       if (ph) { e.preventDefault(); openPhoto(ph.dataset.photo, ph.dataset.rk || null, Number(ph.dataset.idx) || 0); return; }
       if (t.closest('#lb-imgs') && !t.closest('img')) { $('#photo').close(); return; } // tap the dark area to close
+      const sh = t.closest('[data-share]');
+      if (sh) { shareItem(itemById[sh.dataset.share]); return; }
       const open = t.closest('[data-open]');
       if (open) { e.preventDefault(); openViewer(open.dataset.open); return; }
       const add = t.closest('[data-add]');
@@ -806,10 +849,22 @@
       if (t.closest('.cart-btn') || t.closest('#ob-open')) { $('#cart-body').scrollTop = 0; renderCart(); $('#cart').showModal(); return; }
       if (t.id === 'send-order') {
         store.set('rc_cust', custNow());
-        if (!$('#c-state').value) { toast(tr('stateNeeded')); $('#c-state').focus(); return; }
+        if (!checkFields()) return;
+        if (!navigator.onLine) { toast(tr('offlineSend'), 5000); return; }
+        const sent = store.get('rc_sent', null);
+        if (sent && sent.cart === JSON.stringify(cart) && Date.now() - sent.at < 864e5 && !confirm(tr('resendConfirm'))) return;
         const prev = currentOrder();
         const id = prev ? prev.id : newOrderId();
-        window.open(waUrl(orderMessage(id, !!(prev && (prev.sent || prev.edit)))), '_blank', 'noopener');
+        const upd = !!(prev && (prev.sent || prev.edit));
+        let url = waUrl(orderMessage(id, upd));
+        if (url.length > 7000) { // very long orders: lines without the descriptions (the bot reads them the same way)
+          url = waUrl(orderMessage(id, upd, true));
+          // still very long: the full order is also copied, so it can be pasted if WhatsApp cuts it short
+          if (url.length > 7000 && navigator.clipboard) navigator.clipboard.writeText(orderMessage(id, upd)).then(() => toast(tr('longOrder'), 8000)).catch(() => {});
+        }
+        // In-app browsers (Instagram, Facebook) can block new windows: then open WhatsApp in this tab.
+        const w = window.open(url, '_blank', 'noopener');
+        if (!w) location.href = url;
         store.set('rc_order', { id, at: Date.now(), sent: true });
         store.set('rc_sent', { at: Date.now(), cart: JSON.stringify(cart) }); // so the same order isn't sent twice by mistake
         renderCart();
@@ -859,7 +914,10 @@
       if (e.target.matches('input[data-qty]')) setTimeout(() => e.target.select(), 0);
     });
     $('#cart').addEventListener('input', (e) => {
-      if (['c-name', 'c-city', 'c-state'].includes(e.target.id)) store.set('rc_cust', custNow());
+      if (['c-name', 'c-city', 'c-state'].includes(e.target.id)) {
+        store.set('rc_cust', custNow());
+        if (e.target.hasAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); e.target.closest('label').querySelector('.field-err')?.remove(); }
+      }
     });
 
     for (const a of $$('a[data-wa]')) { a.href = waUrl(a.dataset.wa); a.target = '_blank'; a.rel = 'noopener'; }
@@ -913,6 +971,17 @@
     }, 0);
   }
 
+  // Items saved in the order on this phone that are no longer on the rate list (or whose packet size changed) are
+  // taken out, and the customer is told which ones, instead of them silently missing from the order message.
+  function dropGone() {
+    if (!rates || !rates.length) return;
+    const gone = Object.keys(cart).filter((k) => !rateByKey[k]);
+    if (!gone.length) return;
+    for (const k of gone) delete cart[k];
+    store.set('rc_cart', cart);
+    toast(tr('editMissing', { codes: gone.map((k) => k.split('|')[1] || k).join(', ') }), 6000);
+  }
+
   async function init() {
     custFromLink();
     applyStatic();
@@ -931,7 +1000,7 @@
 
     if (token) {
       rates = await loadRates();
-      if (rates) { linkRates(); editFromLink(); }
+      if (rates) { linkRates(); editFromLink(); dropGone(); }
       else { store.del('rc_token'); token = null; document.documentElement.classList.remove('has-rates'); }
     }
     buildIndex();

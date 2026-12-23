@@ -420,3 +420,8 @@ dialog.lightbox::backdrop { background: #141013; }
 .wa-fab:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 body.has-order-bar .wa-fab, body[data-page="rates"] .wa-fab { display: none; }
 @media print { .wa-fab { display: none; } }
+
+/* order form: a box that still needs filling in */
+.field input[aria-invalid], .field select[aria-invalid] { border-color: var(--bad, #b3261e); box-shadow: 0 0 0 3px rgba(179, 38, 30, .15); }
+.field-err { display: block; color: var(--bad, #b3261e); font-size: .8rem; font-weight: 600; margin-top: 4px; }
+.v-share { display: block; margin: 10px 0 4px; }
