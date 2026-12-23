@@ -33,7 +33,7 @@ SRC = SITE / "src"
 OUT = SITE / "public"
 RATES_XLSX = SITE / "Website Rates (for Google Sheet).xlsx"
 
-THUMB_W, FULL_W = 480, 1200
+THUMB_W = 480
 
 
 def norm(s):
@@ -44,38 +44,68 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", str(s).lower()).strip("-")
 
 
-def old_logo_boxes(page):
-    """Where the old Raj Creations logo is printed on a catalogue page: an embedded picture near the top of the page,
-    15–22 % of the page wide (top left on clutcher and scrunchie pages, top right on tie-bow pages). The WhatsApp and
-    Instagram icons and the red "R" badge are much smaller, so they are never matched."""
-    W, H = page.rect.width, page.rect.height
-    return [pymupdf.Rect(i["bbox"]) for i in page.get_image_info()
-            if i["bbox"][3] < H * 0.2 and 0.15 * W <= i["bbox"][2] - i["bbox"][0] <= 0.22 * W]
+PHOTO_W, PHOTO_H = 1200, 1500  # every item photo, catalogue page or folder photo: the same 4:5 portrait frame
+THUMB_H = round(THUMB_W * PHOTO_H / PHOTO_W)
 
 
-def swap_logo(im, boxes, scale):
-    """Paint over the old logo with the page's own colour around it, and put the new logo (ink) in the same place."""
+def photo_rect(page):
+    """The product photo on a catalogue page: the big pictures on it, below the page header (logo, "Catalogue",
+    phone number, item code and colour line). The header text is shown on the card already, so it is left out."""
+    R = page.rect
+    big = [pymupdf.Rect(i["bbox"]) & R for i in page.get_image_info()]
+    big = [b for b in big if b.width > R.width * 0.3 and b.height > R.height * 0.2]
+    if not big:
+        return R
+    u = big[0]
+    for b in big[1:]:
+        u |= b
+    head = [b[3] for b in page.get_text("blocks") if b[1] < R.height * 0.3]
+    head += [i["bbox"][3] for i in page.get_image_info() if i["bbox"][3] < R.height * 0.2]
+    return pymupdf.Rect(u.x0, max([u.y0] + [h + 4 for h in head]), u.x1, u.y1)
+
+
+def standard_frame(im):
+    """Any product photo -> the standard 1200 x 1500 frame. Plain borders are trimmed first, so every product fills the
+    frame alike; a photo of another shape loses at most 12 % of its long side, and any space left is filled with the
+    photo's own background colour (from its edges), so no product is cut off and no card shows a band of other colour."""
     import numpy as np
-    a = np.asarray(im)
-    for b in boxes:
-        x0, y0, x1, y1 = (max(0, round(v * scale)) for v in (b.x0, b.y0, b.x1, b.y1))
-        x1, y1 = min(x1, im.width), min(y1, im.height)
-        ring = np.concatenate([a[max(0, y0 - 3):y0, x0:x1].reshape(-1, 3), a[y1:y1 + 3, x0:x1].reshape(-1, 3),
-                               a[y0:y1, max(0, x0 - 3):x0].reshape(-1, 3), a[y0:y1, x1:x1 + 3].reshape(-1, 3)])
-        bg = tuple(int(v) for v in np.median(ring, axis=0)) if len(ring) else (255, 255, 255)
-        im.paste(bg, (x0, y0, x1, y1))
-        logo = brand_logo("all")
-        logo.thumbnail((round((x1 - x0) * 0.94), round((y1 - y0) * 0.94)), Image.LANCZOS)
-        im.paste(logo, (x0 + (x1 - x0 - logo.width) // 2, y0 + (y1 - y0 - logo.height) // 2), logo)
-    return im
+    a = np.asarray(im).astype(int)
+    edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    bg = np.median(edge, axis=0)
+    busy = np.abs(a - bg).max(axis=2) > 18
+    rows, cols = np.where(busy.mean(axis=1) > 0.01)[0], np.where(busy.mean(axis=0) > 0.01)[0]
+    if len(rows) > 10 and len(cols) > 10:
+        m = 0.01  # keep a hair of the background around the product
+        y0, y1 = max(0, rows[0] - round(m * im.height)), min(im.height, rows[-1] + 1 + round(m * im.height))
+        x0, x1 = max(0, cols[0] - round(m * im.width)), min(im.width, cols[-1] + 1 + round(m * im.width))
+        im = im.crop((x0, y0, x1, y1))
+    f = PHOTO_W / PHOTO_H
+    if im.width / im.height > f:  # too wide: trim the sides a little
+        keep = max(im.height * f, im.width * 0.88)
+        x = (im.width - keep) / 2
+        im = im.crop((round(x), 0, round(x + keep), im.height))
+    else:  # too tall
+        keep = max(im.width / f, im.height * 0.88)
+        y = (im.height - keep) / 2
+        im = im.crop((0, round(y), im.width, round(y + keep)))
+    s = min(PHOTO_W / im.width, PHOTO_H / im.height)
+    im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
+    canvas = Image.new("RGB", (PHOTO_W, PHOTO_H), tuple(int(x) for x in bg))
+    canvas.paste(im, ((PHOTO_W - im.width) // 2, (PHOTO_H - im.height) // 2))
+    return canvas
+
+
+def save_photo(im, full, thumb):
+    im.save(full, "WEBP", quality=74, method=6)
+    im.resize((THUMB_W, THUMB_H), Image.LANCZOS).save(thumb, "WEBP", quality=70, method=6)
 
 
 def render_images(force):
-    """PDF page -> img/<cat>/<page>-t.webp (thumbnail) and -f.webp (full), with the old logo replaced by the new one.
-    Every page is drawn again when the logo file changes (img/.pages-sig remembers which logo the pages have)."""
+    """Catalogue PDF page -> its product photo in the standard frame: img/<cat>/<page>-t.webp (thumbnail) and
+    -f.webp (full). Drawn again when this way of cutting changes (img/.pages-sig)."""
     sizes = {}
     sig_file = OUT / "img" / ".pages-sig"
-    sig = hashlib.md5(LOGO_SRC.read_bytes() + b"swap-v1").hexdigest()
+    sig = hashlib.md5(b"product-photo-4x5-v1").hexdigest()
     if not sig_file.exists() or sig_file.read_text().strip() != sig:
         force = True
     for cat in CATEGORIES:
@@ -84,20 +114,15 @@ def render_images(force):
         out_dir.mkdir(parents=True, exist_ok=True)
         for page_no, _, _ in PAGES[cat["id"]]:
             full, thumb = out_dir / f"{page_no}-f.webp", out_dir / f"{page_no}-t.webp"
-            page = doc[page_no - 1]
-            w, h = page.rect.width, page.rect.height
-            sizes[(cat["id"], page_no)] = (FULL_W, round(FULL_W * h / w))
+            sizes[(cat["id"], page_no)] = (PHOTO_W, PHOTO_H)
             if full.exists() and thumb.exists() and not force:
                 continue
-            pix = page.get_pixmap(matrix=pymupdf.Matrix(FULL_W / w, FULL_W / w))
+            page = doc[page_no - 1]
+            r = photo_rect(page)
+            z = 1600 / max(r.width, r.height)
+            pix = page.get_pixmap(matrix=pymupdf.Matrix(z, z), clip=r)
             im = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
-            boxes = old_logo_boxes(page)
-            if len(boxes) != 1:
-                print(f"  NOTE {cat['id']} p{page_no}: {len(boxes)} logo pictures found (expected 1)")
-            im = swap_logo(im, boxes, FULL_W / w)
-            im.save(full, "WEBP", quality=72, method=6)
-            t = im.resize((THUMB_W, round(THUMB_W * im.height / im.width)), Image.LANCZOS)
-            t.save(thumb, "WEBP", quality=68, method=6)
+            save_photo(standard_frame(im), full, thumb)
             print(f"  rendered {cat['id']} p{page_no}")
     sig_file.write_text(sig)
     return sizes
@@ -300,31 +325,16 @@ def render_photos():
         out_dir = OUT / "img" / cat
         out_dir.mkdir(parents=True, exist_ok=True)
         full, thumb = out_dir / f"{name}-f.webp", out_dir / f"{name}-t.webp"
-        im = standard_photo(f)
-        im.save(full, "WEBP", quality=72, method=6)
-        im.resize((THUMB_W, round(THUMB_W * PHOTO_H / PHOTO_W)), Image.LANCZOS).save(thumb, "WEBP", quality=68, method=6)
+        save_photo(standard_photo(f), full, thumb)
         found.setdefault(key, []).append({"t": f"img/{cat}/{name}-t.webp", "f": f"img/{cat}/{name}-f.webp", "w": PHOTO_W, "h": PHOTO_H})
     print(f"  {sum(len(v) for v in found.values())} folder photos for {len(found)} items")
     return found, unmatched
 
 
-PHOTO_W, PHOTO_H = 1200, 1600  # every folder photo: the same 3:4 portrait size
-
-
 def standard_photo(path):
-    """A folder photo in the standard format: 3:4 portrait, 1200 x 1600. Nothing is cut off: a photo of another shape
-    is centred and the space around it is filled with the photo's own background colour (taken from its edges)."""
-    import numpy as np
+    """A folder photo in the standard frame (see standard_frame)."""
     from PIL import ImageOps
-    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
-    a = np.asarray(im)
-    edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
-    bg = tuple(int(x) for x in np.median(edge, axis=0))
-    scale = min(PHOTO_W / im.width, PHOTO_H / im.height)
-    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
-    canvas = Image.new("RGB", (PHOTO_W, PHOTO_H), bg)
-    canvas.paste(im, ((PHOTO_W - im.width) // 2, (PHOTO_H - im.height) // 2))
-    return canvas
+    return standard_frame(ImageOps.exif_transpose(Image.open(path)).convert("RGB"))
 
 
 def add_photos(catalogue, found):
@@ -472,7 +482,7 @@ def prerender(catalogue, en, nav):
     """HTML for the parts app.js would otherwise add after loading, so nothing jumps around (CLS)."""
     e = lambda v: html.escape(str(v), quote=True)
     out = {f"nav_{k.replace('-', '')}": v for k, v in nav.items()}
-    out.update(promo="", catcards="")
+    out.update(promo="", catcards="", heroart="")
     if not en:
         return out
     t, cats = en["t"], en["c"]
@@ -487,9 +497,15 @@ def prerender(catalogue, en, nav):
     out["catcards"] = "".join(
         f'<a class="cat-card" href="{{{{base}}}}{c["id"]}/"><img src="{{{{base}}}}{c["cover"]}" '
         f'srcset="{{{{base}}}}{c["coverS"]} 240w, {{{{base}}}}{c["cover"]} 480w" sizes="(min-width: 720px) 400px, 112px" alt="{e(cats[c["id"]][0])}" '
-        f'{FIRST if i == 0 else LAZY} width="480" height="620">'
+        f'{FIRST if i == 0 else LAZY} width="480" height="600">'
         f'<div><h3>{e(cats[c["id"]][0])}</h3><p>{e(cats[c["id"]][1])}</p><span class="count">{e(tr("items", n=len(c["items"])))}</span></div></a>'
         for i, c in enumerate(catalogue["categories"]))
+    # home page, wide screens: four real product photos beside the heading (2nd item of each category, then one more)
+    cs = catalogue["categories"]
+    picks = [c["items"][min(1, len(c["items"]) - 1)] for c in cs] + [cs[1]["items"][min(4, len(cs[1]["items"]) - 1)]]
+    out["heroart"] = "".join(
+        f'<a href="{{{{base}}}}{it["cat"]}/#{it["id"]}" tabindex="-1"><img src="{{{{base}}}}{it["imgs"][0]["m"]}" alt="" width="360" height="450" loading="lazy" decoding="async"></a>'
+        for it in picks[:4])
     for c in catalogue["categories"]:
         name = cats[c["id"]][0]
         cards = []

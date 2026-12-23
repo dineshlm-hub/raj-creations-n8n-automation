@@ -640,7 +640,7 @@
       return;
     }
     box.innerHTML = list.map((c, i) => `<a class="cat-card" href="${BASE}${c.id}/">`
-      + `<img src="${BASE}${c.cover}" srcset="${BASE}${c.coverS} 240w, ${BASE}${c.cover} 480w" sizes="(min-width: 720px) 400px, 112px" alt="${esc(catName(c.id))}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="480" height="620">`
+      + `<img src="${BASE}${c.cover}" srcset="${BASE}${c.coverS} 240w, ${BASE}${c.cover} 480w" sizes="(min-width: 720px) 400px, 112px" alt="${esc(catName(c.id))}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="480" height="600">`
       + `<div><h3>${esc(catName(c.id))}</h3><p>${esc(catText(c.id, 1))}</p><span class="count">${esc(tr('items', { n: c.items.length }))}</span></div></a>`).join('');
   }
 
