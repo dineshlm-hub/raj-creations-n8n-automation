@@ -1,0 +1,1656 @@
+{
+  "id": "afZLXemjsIRMn0hb",
+  "name": "RC - Desk API",
+  "active": true,
+  "publicationStatus": {
+    "status": "published",
+    "versionId": "be00ed4d-dbe4-4f5c-a758-c75addc06212",
+    "liveVersionId": "be00ed4d-dbe4-4f5c-a758-c75addc06212"
+  },
+  "isArchived": false,
+  "versionId": "be00ed4d-dbe4-4f5c-a758-c75addc06212",
+  "activeVersionId": "be00ed4d-dbe4-4f5c-a758-c75addc06212",
+  "triggerCount": 0,
+  "nodeCount": 33,
+  "createdAt": "2026-12-23T11:22:19.028Z",
+  "updatedAt": "2026-12-23T11:23:32.225Z",
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "tags": [],
+  "parentFolderId": null,
+  "description": "API for the desk at rajcreation.info/desk/: staff PIN login, WhatsApp chats from RC Desk Messages, replies, assign/done, bot pause, leads list, staff list.",
+  "scopes": [
+    "execution:delete",
+    "execution:list",
+    "execution:read",
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Desk API": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request": {
+      "main": [
+        [
+          {
+            "node": "Sessions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sessions": {
+      "main": [
+        [
+          {
+            "node": "Staff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Staff": {
+      "main": [
+        [
+          {
+            "node": "Desk Threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desk Threads": {
+      "main": [
+        [
+          {
+            "node": "Recent Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recent Messages": {
+      "main": [
+        [
+          {
+            "node": "This Thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "This Thread": {
+      "main": [
+        [
+          {
+            "node": "Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer": {
+      "main": [
+        [
+          {
+            "node": "Customer Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Orders": {
+      "main": [
+        [
+          {
+            "node": "All Customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All Customers": {
+      "main": [
+        [
+          {
+            "node": "All Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All Orders": {
+      "main": [
+        [
+          {
+            "node": "Handle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle": {
+      "main": [
+        [
+          {
+            "node": "Session Rows?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Session Rows?": {
+      "main": [
+        [
+          {
+            "node": "Session Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clean Up?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Session Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Session Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Session Rows": {
+      "main": [
+        [
+          {
+            "node": "Clean Up?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Up?": {
+      "main": [
+        [
+          {
+            "node": "Delete Old Sessions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Staff Rows?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Old Sessions": {
+      "main": [
+        [
+          {
+            "node": "Delete Old Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Old Messages": {
+      "main": [
+        [
+          {
+            "node": "Staff Rows?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Staff Rows?": {
+      "main": [
+        [
+          {
+            "node": "Staff Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Remove Staff?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Staff Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Staff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Staff": {
+      "main": [
+        [
+          {
+            "node": "Remove Staff?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Staff?": {
+      "main": [
+        [
+          {
+            "node": "Delete Staff",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Thread?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Staff": {
+      "main": [
+        [
+          {
+            "node": "Save Thread?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Thread?": {
+      "main": [
+        [
+          {
+            "node": "Save Thread State",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bot Pause Change?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Thread State": {
+      "main": [
+        [
+          {
+            "node": "Bot Pause Change?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bot Pause Change?": {
+      "main": [
+        [
+          {
+            "node": "Save Bot Pause",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Bot Pause": {
+      "main": [
+        [
+          {
+            "node": "Send Reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reply?": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Reply Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply Row": {
+      "main": [
+        [
+          {
+            "node": "Save Reply Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Reply Message": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "06c44974-ed2d-41d5-b45a-d3269d0f740d",
+      "name": "Desk API",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        80
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rc-desk",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://rajcreation.info"
+        }
+      },
+      "webhookId": "75d2ad26-740b-4749-9c0d-e8f122a06a7c"
+    },
+    {
+      "id": "628866e3-cbcb-4345-8315-2ed9f9b18ae7",
+      "name": "Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        80
+      ],
+      "parameters": {
+        "jsCode": "// The desk page posts p=<json> as a plain form (no CORS preflight); JSON bodies work too.\nconst w = $('Desk API').first().json;\nlet b = w.body || {};\nif (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }\nif (b && typeof b.p === 'string') { try { b = JSON.parse(b.p); } catch (e) { b = {}; } }\nif (!b || typeof b !== 'object' || Array.isArray(b)) b = {};\nb.action = String(b.action || '').slice(0, 20);\nb.id = String(b.id || '').slice(0, 80);\nb.phone = (b.id.match(/^wa:(\\d{8,15})$/) || [])[1] || '';\nconst hd = w.headers || {};\nb.ip = String(hd['cf-connecting-ip'] || hd['x-real-ip'] || String(hd['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 60);\nreturn [{ json: b }];\n"
+      }
+    },
+    {
+      "id": "fa6aacec-bfd9-401f-88e6-ee7527c7dad6",
+      "name": "Sessions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        80
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LcYpH0UVmVMlC6lM",
+          "cachedResultName": "RC Desk Sessions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "390fa90e-3abb-44d8-abc6-56bd485bf8bc",
+      "name": "Staff",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        80
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SiqHiyIzzd3QD7yj",
+          "cachedResultName": "RC Desk Staff"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "d8836783-1dd7-49ee-ac04-063ff746cb41",
+      "name": "Desk Threads",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        80
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Vfm9IYKaZIDdRcT1",
+          "cachedResultName": "RC Desk Threads"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "thread_id",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "decf3dcd-4176-487f-9564-b489f1f7ea1d",
+      "name": "Recent Messages",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        80
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SUN6ma6Bwrk4RqNp",
+          "cachedResultName": "RC Desk Messages"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ms",
+              "condition": "gte",
+              "keyValue": "={{ $('Request').first().json.action === 'inbox' ? Date.now() - 30 * 86400000 : Date.now() + 86400000 }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "5541e0d7-182a-4799-91dd-9aefbe08ee09",
+      "name": "This Thread",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        80
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SUN6ma6Bwrk4RqNp",
+          "cachedResultName": "RC Desk Messages"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "thread_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Request').first().json.id || '-' }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "3e5f423c-060e-41e0-84f9-9a2b422ee2f4",
+      "name": "Customer",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        80
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ZNmb8TjYIAI4O4iv",
+          "cachedResultName": "RC Customers"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ $('Request').first().json.phone || '-' }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "2d035e60-d948-4dc7-b3ed-53ce44295802",
+      "name": "Customer Orders",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        80
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ZZ0zE7NyHqyoJ971",
+          "cachedResultName": "RC Orders"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ $('Request').first().json.phone || '-' }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "8f7c1c9d-6054-473f-80eb-06cea451a036",
+      "name": "All Customers",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        80
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ZNmb8TjYIAI4O4iv",
+          "cachedResultName": "RC Customers"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "like",
+              "keyValue": "={{ $('Request').first().json.action === 'leads' ? '%' : '-' }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "586f9024-69c0-47d6-be40-980d6e6bdb1b",
+      "name": "All Orders",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        80
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ZZ0zE7NyHqyoJ971",
+          "cachedResultName": "RC Orders"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "like",
+              "keyValue": "={{ $('Request').first().json.action === 'leads' ? '%' : '-' }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "0d7a646a-ee97-42ac-b50b-daf3c9e569eb",
+      "name": "Handle",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        80
+      ],
+      "parameters": {
+        "jsCode": "// The desk (rajcreation.info/desk/): one request from the page = one run of this workflow.\n// Staff log in with their own PIN (stored only as a salted hash in \"RC Desk Staff\"); the page then gets a\n// 12-hour token (stored only as a hash in \"RC Desk Sessions\"). Chats come from \"RC Desk Messages\", which the\n// WhatsApp bot fills; desk state (done / assigned / read) is in \"RC Desk Threads\".\nconst b = $('Request').first().json;\nconst action = b.action;\nconst nowMs = Date.now();\nconst DAY = 86400000, WINDOW = DAY;\nconst SESSION_MS = 12 * 3600000;\nconst FAIL_LIMIT = 5, FAIL_LOCK_MS = 15 * 60000, GLOBAL_FAIL_LIMIT = 25;\nconst REPLY_PAUSE_MS = 2 * 3600000;         // a staff reply keeps the bot quiet for this customer for 2 hours\nconst MANUAL_PAUSE_DAYS = 30;               // \"Pause bot\" button = Mahek's WhatsApp \"pause\" command\nconst PHONE_NUMBER_ID = '1342683025589974';\nconst ZONE = 'Asia/Kolkata', FMT = 'yyyy-MM-dd HH:mm:ss'; // same format the bot uses for paused_until\n\nconst all = (name) => { try { return $(name).all().map((i) => i.json).filter((r) => r && Object.keys(r).length); } catch (e) { return []; } };\nconst sessions = all('Sessions'), staff = all('Staff').filter((s) => s.name && s.active !== false);\nconst states = all('Desk Threads'), recent = all('Recent Messages'), threadMsgs = all('This Thread');\nconst customer = all('Customer')[0] || null, orders = all('Customer Orders');\n// ---- hashing and random tokens (Node's crypto module) ----\nconst C = require('crypto');\nconst sha256 = (v) => C.createHash('sha256').update(String(v), 'utf8').digest('hex');\nconst randomHex = (n) => C.randomBytes(n).toString('hex');\n\nconst out = { res: { ok: false, now: nowMs }, sessionRows: [], staffRows: [], staffDelete: '', thread: null, pause: null, send: null, cleanup: false };\nconst fail = (error, message, extra) => { out.res = Object.assign({ ok: false, now: nowMs, error, message }, extra || {}); return [{ json: out }]; };\nconst clip = (s, n) => String(s == null ? '' : s).slice(0, n);\nconst ip = clip(b.ip || 'unknown', 60);\n\n// ---- who is asking ----\nlet me = null;\nif (b.token) {\n  const row = sessions.find((s) => s.kind === 'session' && s.key === 'sess:' + sha256(b.token));\n  if (row && Number(row.exp_ms) > nowMs) {\n    const person = staff.find((s) => s.name === row.name);\n    if (person) me = { name: person.name, role: person.role === 'admin' ? 'admin' : 'staff', key: row.key };\n  }\n}\n\n// ---- threads (built from the messages of the last 30 days) ----\nconst stateOf = Object.fromEntries(states.map((s) => [s.thread_id, s]));\nfunction threadsFrom(rows) {\n  const by = {};\n  rows.sort((a, c) => (Number(a.ms) || 0) - (Number(c.ms) || 0));\n  for (const m of rows) {\n    if (!m.thread_id) continue;\n    const t = by[m.thread_id] || (by[m.thread_id] = { id: m.thread_id, channel: m.channel || 'wa', handle: m.handle || '', name: '', last_in_ms: 0, in_count: 0, flags: [] });\n    if (m.dir === 'in') { t.last_in_ms = Number(m.ms) || 0; if (m.name) t.name = clip(m.name, 60); t.in_count++; }\n    t.last_dir = m.dir; t.last_by = m.by || ''; t.last_text = clip(m.text, 160); t.last_ms = Number(m.ms) || 0;\n    if (m.dir === 'in' && /Order ID:\\s*RC-/i.test(m.text || '')) t.web_order = true;\n  }\n  return Object.values(by).map((t) => withState(t, rows));\n}\nfunction withState(t, rows) {\n  const s = stateOf[t.id] || {};\n  const doneMs = Number(s.done_ms) || 0, readMs = Number(s.read_ms) || 0;\n  t.status = s.status === 'done' && doneMs >= t.last_in_ms ? 'done' : 'open'; // a new customer message reopens a done chat\n  t.assignee = s.assignee || '';\n  t.unread = rows.filter((m) => m.thread_id === t.id && m.dir === 'in' && Number(m.ms) > readMs).length;\n  if (!t.name) t.name = t.channel === 'wa' ? '+' + t.handle : t.handle;\n  t.flags = t.web_order ? ['Website order'] : [];\n  delete t.web_order; delete t.in_count;\n  return t;\n}\nfunction stateRow(id, patch) {\n  const s = Object.assign({ thread_id: id, status: 'open', assignee: '', read_ms: 0, done_ms: 0 }, stateOf[id] || {}, patch, { updated_ms: nowMs });\n  stateOf[id] = s;\n  return { thread_id: s.thread_id, status: s.status || 'open', assignee: s.assignee || '', read_ms: Number(s.read_ms) || 0, done_ms: Number(s.done_ms) || 0, updated_ms: nowMs };\n}\nconst phoneOf = (id) => (String(id || '').match(/^wa:(\\d{8,15})$/) || [])[1] || '';\nfunction pausedUntilMs() {\n  if (!customer || !customer.paused_until) return 0;\n  const d = DateTime.fromFormat(String(customer.paused_until).trim(), FMT, { zone: ZONE });\n  return d.isValid ? d.toMillis() : 0;\n}\nconst pauseText = (ms) => (ms ? DateTime.fromMillis(ms, { zone: ZONE }).toFormat(FMT) : '');\nfunction oneThread(id) {\n  const t = threadsFrom(threadMsgs.filter((m) => m.thread_id === id))[0];\n  if (!t) return null;\n  const pu = out.pause ? out.pause.until_ms : pausedUntilMs();\n  t.bot = t.channel === 'wa' ? (pu > nowMs ? 'paused' : 'on') : '';\n  t.paused_until = pu > nowMs ? pu : 0;\n  return t;\n}\n\n// ---- login ----\nif (action === 'login') {\n  out.cleanup = true;\n  const failKey = 'fail:' + sha256('ip:' + ip).slice(0, 32), globalKey = 'fail:all';\n  const f = sessions.find((s) => s.key === failKey) || { key: failKey, kind: 'fail', tries: 0, exp_ms: 0, created_ms: nowMs };\n  const g = sessions.find((s) => s.key === globalKey) || { key: globalKey, kind: 'fail', tries: 0, exp_ms: 0, created_ms: nowMs };\n  for (const x of [f, g]) if (Number(x.exp_ms) < nowMs) { x.tries = 0; x.exp_ms = nowMs + FAIL_LOCK_MS; }\n  if (Number(f.tries) >= FAIL_LIMIT || Number(g.tries) >= GLOBAL_FAIL_LIMIT) {\n    const mins = Math.max(1, Math.ceil((Math.max(Number(f.tries) >= FAIL_LIMIT ? f.exp_ms : 0, Number(g.tries) >= GLOBAL_FAIL_LIMIT ? g.exp_ms : 0) - nowMs) / 60000));\n    return fail('locked', `Too many wrong PINs. Please wait ${mins} minute${mins === 1 ? '' : 's'} and try again.`);\n  }\n  const pin = String(b.pin || '').replace(/\\D/g, '');\n  const person = pin.length >= 4 ? staff.find((s) => s.pin_hash && s.pin_hash === sha256(s.salt + ':' + pin)) : null;\n  if (!person) {\n    f.tries = Number(f.tries) + 1; g.tries = Number(g.tries) + 1;\n    out.sessionRows.push(f, g);\n    const left = FAIL_LIMIT - f.tries;\n    return fail('pin', left > 0 ? `Wrong PIN. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'Wrong PIN. Login is locked for 15 minutes.');\n  }\n  const token = randomHex(32);\n  out.sessionRows.push({ key: 'sess:' + sha256(token), kind: 'session', name: person.name, role: person.role, exp_ms: nowMs + SESSION_MS, tries: 0, created_ms: nowMs });\n  if (Number(f.tries)) { f.tries = 0; out.sessionRows.push(f); }\n  out.staffRows.push(Object.assign({}, person, { last_login: nowMs, updated_ms: nowMs }));\n  out.res = { ok: true, now: nowMs, token, exp: nowMs + SESSION_MS, name: person.name, role: person.role === 'admin' ? 'admin' : 'staff' };\n  return [{ json: out }];\n}\n\nif (!me) return fail('login', 'Please log in.');\n\nif (action === 'logout') {\n  out.sessionRows.push({ key: me.key, kind: 'session', name: me.name, role: me.role, exp_ms: 0, tries: 0, created_ms: nowMs });\n  out.res = { ok: true, now: nowMs };\n  return [{ json: out }];\n}\n\nif (action === 'inbox') {\n  const list = threadsFrom(recent).sort((a, c) => c.last_ms - a.last_ms).slice(0, 300);\n  out.res = { ok: true, now: nowMs, threads: list };\n  return [{ json: out }];\n}\n\nconst id = clip(b.id, 80);\nif (['thread', 'read', 'reply', 'set'].includes(action)) {\n  if (!threadMsgs.length) return fail('missing', 'This chat was not found.');\n}\n\nif (action === 'thread') {\n  const t = oneThread(id);\n  const msgs = threadMsgs.filter((m) => m.thread_id === id).sort((a, c) => Number(a.ms) - Number(c.ms)).slice(-200)\n    .map((m) => ({ dir: m.dir, by: m.by || '', kind: m.kind || 'text', text: m.text || '', ms: Number(m.ms) || 0, failed: !!m.failed }));\n  let cust = null;\n  if (customer) {\n    cust = { shop: clip(customer.business_details || customer.whatsapp_name, 120), type: clip(customer.category, 40), lang: '' };\n    const o = orders.slice().sort((a, c) => (Number(c.created_ms) || 0) - (Number(a.created_ms) || 0));\n    if (o[0]) { cust.shop = o[0].shop || cust.shop; cust.city = o[0].city || ''; cust.state = o[0].state || ''; }\n    cust.orders = o.slice(0, 5).map((x) => ({ order_id: x.order_id, total: Number(x.grand_total || x.total) || 0, status: x.status || '' }));\n  }\n  out.res = { ok: true, now: nowMs, thread: t, messages: msgs, customer: cust };\n  return [{ json: out }];\n}\n\nif (action === 'read') {\n  out.thread = stateRow(id, { read_ms: nowMs });\n  out.res = { ok: true, now: nowMs };\n  return [{ json: out }];\n}\n\nif (action === 'set') {\n  const patch = {};\n  if (b.assignee !== undefined) patch.assignee = b.assignee === 'me' ? me.name : '';\n  if (b.status === 'done') { patch.status = 'done'; patch.done_ms = nowMs; patch.read_ms = nowMs; }\n  if (b.status === 'open') { patch.status = 'open'; patch.done_ms = 0; }\n  if (b.bot === 'pause' || b.bot === 'resume') {\n    const phone = phoneOf(id);\n    if (!phone) return fail('channel', 'The bot only runs on WhatsApp.');\n    if (!customer) return fail('customer', 'This customer is not in the bot\\'s list yet, so there is nothing to pause.');\n    const until = b.bot === 'pause' ? nowMs + MANUAL_PAUSE_DAYS * DAY : 0;\n    out.pause = { phone, paused_until: pauseText(until), until_ms: until };\n  }\n  if (Object.keys(patch).length) out.thread = stateRow(id, patch);\n  const t = oneThread(id);\n  out.res = { ok: true, now: nowMs, thread: t };\n  return [{ json: out }];\n}\n\nif (action === 'reply') {\n  const text = String(b.text || '').replace(/\\r\\n?/g, '\\n').trim();\n  const t = oneThread(id);\n  if (!text) return fail('empty', 'The reply is empty.');\n  if (t.channel !== 'wa') return fail('channel', (t.channel === 'ig' ? 'Instagram' : 'Facebook') + ' replies are not connected yet.');\n  if (text.length > 4096) return fail('long', 'The reply is too long for WhatsApp (4096 characters at most).');\n  if (!t.last_in_ms || nowMs - t.last_in_ms > WINDOW) return fail('window', 'WhatsApp only allows a reply within 24 hours of the customer\\'s last message.', { last_in_ms: t.last_in_ms });\n  const cid = clip(b.client_id, 80);\n  const dup = cid && threadMsgs.find((m) => m.client_id === cid);\n  if (dup) { out.res = { ok: true, now: nowMs, message: { dir: 'out', by: dup.by, text: dup.text, ms: Number(dup.ms) }, thread: t }; return [{ json: out }]; }\n  out.send = {\n    payload: { messaging_product: 'whatsapp', recipient_type: 'individual', to: t.handle, type: 'text', text: { preview_url: true, body: text } },\n    row: { thread_id: id, channel: 'wa', handle: t.handle, name: '', dir: 'out', by: me.name, kind: 'text', text, ms: nowMs, wa_id: '', client_id: cid, failed: false },\n  };\n  // keep the bot quiet while staff talk to the customer (never shortens a longer pause)\n  const pu = pausedUntilMs();\n  if (customer && pu < nowMs + REPLY_PAUSE_MS) out.pause = { phone: t.handle, paused_until: pauseText(nowMs + REPLY_PAUSE_MS), until_ms: nowMs + REPLY_PAUSE_MS };\n  const patch = { read_ms: nowMs };\n  if (!(stateOf[id] || {}).assignee) patch.assignee = me.name;\n  out.thread = stateRow(id, patch);\n  const t2 = oneThread(id);\n  t2.assignee = stateOf[id].assignee;\n  out.res = { ok: true, now: nowMs, message: { dir: 'out', by: me.name, text, ms: nowMs }, thread: t2 };\n  return [{ json: out }];\n}\n\n// ---- leads: everyone in the bot's customer list, by business type ----\nif (action === 'leads') {\n  const typeOf = (c) => { const v = String(c || '').toLowerCase();\n    return /resell|new business/.test(v) ? 'reseller' : /retail/.test(v) ? 'retailer' : /wholesal/.test(v) ? 'wholesaler' : v.trim() ? 'other' : 'unknown'; };\n  const ord = {};\n  for (const o of all('All Orders')) { if (!o.phone) continue; const x = ord[o.phone] || (ord[o.phone] = { n: 0, total: 0, last: null }); x.n++; x.total += Number(o.grand_total || o.total) || 0; if (!x.last || (Number(o.created_ms) || 0) > (Number(x.last.created_ms) || 0)) x.last = o; }\n  const ms = (s) => { if (!s) return 0; const d = DateTime.fromFormat(String(s).trim(), FMT, { zone: ZONE }); return d.isValid ? d.toMillis() : 0; };\n  const leads = all('All Customers').filter((c) => c.phone).map((c) => {\n    const o = ord[c.phone] || { n: 0, total: 0, last: null }, last = o.last || {};\n    return { phone: String(c.phone), name: clip(c.whatsapp_name, 60), type: typeOf(c.category), details: clip(c.business_details, 160),\n      shop: clip(last.shop, 80), city: clip(last.city, 40), state: clip(last.state, 4),\n      stage: clip(String(c.stage || '').replace(/^(hi|gu|ta|te|en):/, '').split('#')[0], 40), interested: clip(c.interested_items, 160), order_value: clip(c.order_value, 40),\n      last_message: clip(c.last_message, 160), last_ms: Number(c.updated_ms) || ms(c.last_in_at) || ms(c.updated_at), first_ms: ms(c.first_contact),\n      orders: o.n, orders_total: Math.round(o.total), last_order: last.order_id || '', last_order_status: last.status || '', paused: ms(c.paused_until) > nowMs };\n  }).sort((a, c) => c.last_ms - a.last_ms);\n  out.res = { ok: true, now: nowMs, leads };\n  return [{ json: out }];\n}\n\n// ---- staff (admins only) ----\nif (action.startsWith('staff')) {\n  if (me.role !== 'admin') return fail('admin', 'Only an admin can manage staff.');\n  if (action === 'staff') {\n    out.res = { ok: true, now: nowMs, staff: staff.map((s) => ({ name: s.name, role: s.role === 'admin' ? 'admin' : 'staff', last_login: Number(s.last_login) || 0 })).sort((a, c) => a.name.localeCompare(c.name)) };\n    return [{ json: out }];\n  }\n  const name = clip(String(b.name || '').replace(/\\s+/g, ' ').trim(), 30);\n  if (action === 'staff_add' || action === 'staff_pin') {\n    const pin = String(b.pin || '');\n    if (name.length < 2) return fail('name', 'Please type a name.');\n    if (!/^\\d{6}$/.test(pin)) return fail('pin', 'The PIN must be 6 digits.');\n    if (/^(\\d)\\1{5}$|^(012345|123456|234567|345678|456789|987654|654321)$/.test(pin)) return fail('pin', 'This PIN is too easy to guess – choose another.');\n    if (staff.some((s) => s.name !== name && s.pin_hash === sha256(s.salt + ':' + pin))) return fail('pin', 'Someone else already uses this PIN – choose another.');\n    const existing = staff.find((s) => s.name.toLowerCase() === name.toLowerCase());\n    if (action === 'staff_add' && existing) return fail('name', 'Someone already has this name.');\n    if (action === 'staff_pin' && !existing) return fail('name', 'This person was not found.');\n    const salt = randomHex(16);\n    out.staffRows.push({ name: existing ? existing.name : name, role: action === 'staff_add' ? (b.role === 'admin' ? 'admin' : 'staff') : existing.role, salt, pin_hash: sha256(salt + ':' + pin), last_login: existing ? Number(existing.last_login) || 0 : 0, active: true, updated_ms: nowMs });\n    out.res = { ok: true, now: nowMs };\n    return [{ json: out }];\n  }\n  if (action === 'staff_remove') {\n    const p = staff.find((s) => s.name === name);\n    if (!p) return fail('name', 'This person was not found.');\n    if (p.name === me.name) return fail('self', 'You can\\'t remove yourself.');\n    if (p.role === 'admin' && staff.filter((s) => s.role === 'admin').length < 2) return fail('admin', 'The last admin can\\'t be removed.');\n    out.staffDelete = p.name;\n    out.res = { ok: true, now: nowMs };\n    return [{ json: out }];\n  }\n}\n\nreturn fail('action', 'Unknown request.');\n"
+      }
+    },
+    {
+      "id": "5866f9fb-2728-49e3-b33a-20a6e0dea85e",
+      "name": "Session Rows?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Handle').first().json.sessionRows.length > 0 }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "8d755755-ef27-4558-8d73-a1bcbe921dcb",
+      "name": "Session Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return $('Handle').first().json.sessionRows.map((r) => ({ json: r }));"
+      }
+    },
+    {
+      "id": "a4a5d5a5-b5cb-46d1-b4b7-30fa7d316be0",
+      "name": "Save Session Rows",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3136,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LcYpH0UVmVMlC6lM",
+          "cachedResultName": "RC Desk Sessions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "key",
+              "condition": "eq",
+              "keyValue": "={{ $json.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "key": "={{ $json.key ?? '' }}",
+            "kind": "={{ $json.kind ?? '' }}",
+            "name": "={{ $json.name ?? '' }}",
+            "role": "={{ $json.role ?? '' }}",
+            "exp_ms": "={{ $json.exp_ms ?? 0 }}",
+            "tries": "={{ $json.tries ?? 0 }}",
+            "created_ms": "={{ $json.created_ms ?? 0 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "key",
+              "displayName": "key",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "kind",
+              "displayName": "kind",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "exp_ms",
+              "displayName": "exp_ms",
+              "type": "number",
+              "display": true
+            },
+            {
+              "id": "tries",
+              "displayName": "tries",
+              "type": "number",
+              "display": true
+            },
+            {
+              "id": "created_ms",
+              "displayName": "created_ms",
+              "type": "number",
+              "display": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "6b790c72-dceb-4796-af13-db2058dea9d5",
+      "name": "Clean Up?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3360,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Handle').first().json.cleanup === true }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "175b5497-4007-4cc3-b915-279ef7e5158d",
+      "name": "Delete Old Sessions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3584,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LcYpH0UVmVMlC6lM",
+          "cachedResultName": "RC Desk Sessions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "exp_ms",
+              "condition": "lt",
+              "keyValue": "={{ Date.now() - 86400000 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "24b9c88e-2bdb-4043-bc13-561316c283e8",
+      "name": "Delete Old Messages",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3808,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SUN6ma6Bwrk4RqNp",
+          "cachedResultName": "RC Desk Messages"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ms",
+              "condition": "lt",
+              "keyValue": "={{ Date.now() - 90 * 86400000 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "61eb0267-e342-46b5-a0c9-5b6c0ca85516",
+      "name": "Staff Rows?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4032,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Handle').first().json.staffRows.length > 0 }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "1fc8b1f1-634a-4de8-ab75-f254ff20c7da",
+      "name": "Staff Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4256,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return $('Handle').first().json.staffRows.map((r) => ({ json: r }));"
+      }
+    },
+    {
+      "id": "7d180e7b-0c4e-4191-bcfb-8ed9168bb980",
+      "name": "Save Staff",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4480,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SiqHiyIzzd3QD7yj",
+          "cachedResultName": "RC Desk Staff"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "condition": "eq",
+              "keyValue": "={{ $json.name }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name ?? '' }}",
+            "role": "={{ $json.role ?? '' }}",
+            "salt": "={{ $json.salt ?? '' }}",
+            "pin_hash": "={{ $json.pin_hash ?? '' }}",
+            "last_login": "={{ $json.last_login ?? 0 }}",
+            "active": "={{ $json.active === true }}",
+            "updated_ms": "={{ $json.updated_ms ?? 0 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "salt",
+              "displayName": "salt",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "pin_hash",
+              "displayName": "pin_hash",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "last_login",
+              "displayName": "last_login",
+              "type": "number",
+              "display": true
+            },
+            {
+              "id": "active",
+              "displayName": "active",
+              "type": "boolean",
+              "display": true
+            },
+            {
+              "id": "updated_ms",
+              "displayName": "updated_ms",
+              "type": "number",
+              "display": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "01fe3109-a427-4662-8e23-890e5659562e",
+      "name": "Remove Staff?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4704,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$('Handle').first().json.staffDelete }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "6bff852f-78cc-4280-8476-495d59ca10f0",
+      "name": "Delete Staff",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4928,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SiqHiyIzzd3QD7yj",
+          "cachedResultName": "RC Desk Staff"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "condition": "eq",
+              "keyValue": "={{ $('Handle').first().json.staffDelete }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e7f029fc-2453-4447-94b8-c4f66248763e",
+      "name": "Save Thread?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5152,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$('Handle').first().json.thread }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "08483a8a-2105-4aed-8a18-2c23754666f6",
+      "name": "Save Thread State",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5376,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Vfm9IYKaZIDdRcT1",
+          "cachedResultName": "RC Desk Threads"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "thread_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Handle').first().json.thread.thread_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "thread_id": "={{ $('Handle').first().json.thread.thread_id ?? '' }}",
+            "status": "={{ $('Handle').first().json.thread.status ?? '' }}",
+            "assignee": "={{ $('Handle').first().json.thread.assignee ?? '' }}",
+            "read_ms": "={{ $('Handle').first().json.thread.read_ms ?? 0 }}",
+            "done_ms": "={{ $('Handle').first().json.thread.done_ms ?? 0 }}",
+            "updated_ms": "={{ $('Handle').first().json.thread.updated_ms ?? 0 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "assignee",
+              "displayName": "assignee",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "read_ms",
+              "displayName": "read_ms",
+              "type": "number",
+              "display": true
+            },
+            {
+              "id": "done_ms",
+              "displayName": "done_ms",
+              "type": "number",
+              "display": true
+            },
+            {
+              "id": "updated_ms",
+              "displayName": "updated_ms",
+              "type": "number",
+              "display": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "de856b34-88ce-4ced-b977-3ddc2d427d5b",
+      "name": "Bot Pause Change?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5600,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$('Handle').first().json.pause }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "ac14b4aa-e72e-45aa-bf38-e40f1141ae1e",
+      "name": "Save Bot Pause",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5824,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ZNmb8TjYIAI4O4iv",
+          "cachedResultName": "RC Customers"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ $('Handle').first().json.pause.phone }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "paused_until": "={{ $('Handle').first().json.pause.paused_until }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "paused_until",
+              "displayName": "paused_until",
+              "type": "string",
+              "display": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "a7f1a688-e1b0-4198-b1e3-d829a58556af",
+      "name": "Send Reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6048,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !!$('Handle').first().json.send }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "c76e8fd8-bdbd-4163-92b8-fb5daa372dd9",
+      "name": "Send WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6272,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v24.0/1342683025589974/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Handle').first().json.send.payload) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "KsMyfId0Tnk8UTFr",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "id": "35c010f4-e5cb-462a-8af8-7d848398b770",
+      "name": "Reply Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6496,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// The staff reply as it goes into the chat history, with WhatsApp's message id (or marked as failed).\nconst h = $('Handle').first().json;\nconst r = $('Send WhatsApp').first().json || {};\nconst id = r.messages && r.messages[0] && r.messages[0].id;\nreturn [{ json: Object.assign({}, h.send.row, { wa_id: id || '', failed: !id }) }];\n"
+      }
+    },
+    {
+      "id": "cd9aaf36-0f77-474f-8646-08dfa5dc8ad2",
+      "name": "Save Reply Message",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        6720,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SUN6ma6Bwrk4RqNp",
+          "cachedResultName": "RC Desk Messages"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "thread_id": "={{ $json.thread_id ?? '' }}",
+            "channel": "={{ $json.channel ?? '' }}",
+            "handle": "={{ $json.handle ?? '' }}",
+            "name": "={{ $json.name ?? '' }}",
+            "dir": "={{ $json.dir ?? '' }}",
+            "by": "={{ $json.by ?? '' }}",
+            "kind": "={{ $json.kind ?? '' }}",
+            "text": "={{ $json.text ?? '' }}",
+            "ms": "={{ $json.ms ?? 0 }}",
+            "wa_id": "={{ $json.wa_id ?? '' }}",
+            "client_id": "={{ $json.client_id ?? '' }}",
+            "failed": "={{ $json.failed === true }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "handle",
+              "displayName": "handle",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "dir",
+              "displayName": "dir",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "by",
+              "displayName": "by",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "kind",
+              "displayName": "kind",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "ms",
+              "displayName": "ms",
+              "type": "number",
+              "display": true
+            },
+            {
+              "id": "wa_id",
+              "displayName": "wa_id",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "client_id",
+              "displayName": "client_id",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "failed",
+              "displayName": "failed",
+              "type": "boolean",
+              "display": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "debf286d-c693-4d77-804d-8f4d4c17d8a1",
+      "name": "Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6944,
+        80
+      ],
+      "parameters": {
+        "jsCode": "// What the desk page gets back. A reply WhatsApp refused is reported, so the text stays in the box.\nconst h = $('Handle').first().json;\nconst res = Object.assign({}, h.res, { now: Date.now() });\nif (h.send) {\n  let r = {};\n  try { r = $('Send WhatsApp').first().json || {}; } catch (e) { r = {}; }\n  if (!(r.messages && r.messages[0] && r.messages[0].id)) {\n    const e = r.error || {};\n    res.ok = false; res.error = 'send';\n    res.message = e.code === 131047 ? 'WhatsApp refused it: more than 24 hours since the customer last wrote.'\n      : 'WhatsApp did not accept the message' + (e.message ? ' (' + String(e.message).slice(0, 120) + ')' : '') + '.';\n  }\n}\nreturn [{ json: res }];\n"
+      }
+    },
+    {
+      "id": "9cdfeb3b-f82a-4be3-aeb4-83f8498aa828",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        7168,
+        80
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": null,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}

@@ -2,13 +2,77 @@
   "id": "OZLCCBDrLeivkkMf",
   "name": "Raj Creations - WhatsApp Lead Funnel v2",
   "active": true,
+  "publicationStatus": {
+    "status": "published",
+    "versionId": "81898577-7148-47c9-a681-3b2afcb05021",
+    "liveVersionId": "81898577-7148-47c9-a681-3b2afcb05021",
+    "pendingVersionId": null,
+    "triggers": [
+      {
+        "nodeId": "08e70a16-0103-4179-b937-6bb26d695518",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "0a471385-c59c-4901-992f-4a832e7b36ba",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "2f1c62e6-4785-4b87-b3c7-69e19abf9cb1",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "39fe9f73-2f7e-4229-bef4-242167e22ab0",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "3ef8fb65-1f74-47dd-9a2b-357b570479c8",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "4b946f3e-04f6-4909-99d3-8f729f05e38a",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "58dfeeb4-1e6a-423f-93d4-12bf27add629",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "abb12ecf-0ecc-4ec7-b563-b72fb29b2ab2",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "db43c63a-72b6-4240-8eba-0fb07dc50521",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "e80f5b5b-2178-4724-9d3e-6a6926b1bd82",
+        "status": "activated",
+        "errorMessage": null
+      },
+      {
+        "nodeId": "f01b638f-bdcb-47ad-bf88-223ddb3b7fbb",
+        "status": "activated",
+        "errorMessage": null
+      }
+    ],
+    "errorMessage": null
+  },
   "isArchived": false,
-  "versionId": "d98c067b-6040-48d8-bfa1-4f131f4a0f88",
-  "activeVersionId": "d98c067b-6040-48d8-bfa1-4f131f4a0f88",
+  "versionId": "81898577-7148-47c9-a681-3b2afcb05021",
+  "activeVersionId": "81898577-7148-47c9-a681-3b2afcb05021",
   "triggerCount": 1,
-  "nodeCount": 51,
+  "nodeCount": 55,
   "createdAt": "2026-10-02T07:08:33.307Z",
-  "updatedAt": "2026-12-14T11:52:20.631Z",
+  "updatedAt": "2026-12-23T11:40:16.111Z",
   "settings": {
     "executionOrder": "v1",
     "availableInMCP": true,
@@ -76,6 +140,11 @@
             "node": "Save to Inbox",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Desk: Customer Message Row",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -134,6 +203,11 @@
         [
           {
             "node": "Save Needed?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Desk: Bot Reply Row",
             "type": "main",
             "index": 0
           }
@@ -575,6 +649,28 @@
         [
           {
             "node": "Save Order Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desk: Customer Message Row": {
+      "main": [
+        [
+          {
+            "node": "Desk: Save Customer Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desk: Bot Reply Row": {
+      "main": [
+        [
+          {
+            "node": "Desk: Save Bot Reply",
             "type": "main",
             "index": 0
           }
@@ -3213,6 +3309,262 @@
       },
       "onError": "continueRegularOutput",
       "executeOnce": true
+    },
+    {
+      "id": "7d61b3a9-f4d1-4f39-9b5a-3474855a44e4",
+      "name": "Desk: Customer Message Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        720
+      ],
+      "parameters": {
+        "jsCode": "// Desk (rajcreation.info/desk/): every customer message goes into the chat history (\"RC Desk Messages\").\n// Mahek's own messages to the bot are left out. WhatsApp repeats are removed by the desk (same wa_id).\nconst m = $input.first().json;\nif (m.is_admin || !m.from) return [];\nconst LABEL = { image: '📷 Photo', video: '🎬 Video', document: '📄 File', audio: '🎤 Voice message', sticker: 'Sticker', location: '📍 Location', contacts: '👤 Contact' };\nconst label = LABEL[m.type];\nconst text = label ? label + (m.text ? ': ' + m.text : '') : (m.text || '[' + (m.type || 'message') + ']');\nreturn [{ json: { thread_id: 'wa:' + m.from, channel: 'wa', handle: m.from, name: m.contact_name || '', dir: 'in', by: '', kind: 'text', text: String(text).slice(0, 4000), ms: m.received_ms || Date.now(), wa_id: m.msg_id || '', client_id: '', failed: false } }];\n"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8cec3736-5135-407a-91c5-bcf299aaace1",
+      "name": "Desk: Save Customer Message",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        720
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "display": true,
+              "displayName": "thread_id",
+              "id": "thread_id",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "channel",
+              "id": "channel",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "handle",
+              "id": "handle",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "name",
+              "id": "name",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "dir",
+              "id": "dir",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "by",
+              "id": "by",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "kind",
+              "id": "kind",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "text",
+              "id": "text",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "ms",
+              "id": "ms",
+              "type": "number"
+            },
+            {
+              "display": true,
+              "displayName": "wa_id",
+              "id": "wa_id",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "client_id",
+              "id": "client_id",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "failed",
+              "id": "failed",
+              "type": "boolean"
+            }
+          ],
+          "value": {
+            "by": "={{ $json.by ?? '' }}",
+            "channel": "={{ $json.channel ?? '' }}",
+            "client_id": "={{ $json.client_id ?? '' }}",
+            "dir": "={{ $json.dir ?? '' }}",
+            "failed": "={{ $json.failed === true }}",
+            "handle": "={{ $json.handle ?? '' }}",
+            "kind": "={{ $json.kind ?? '' }}",
+            "ms": "={{ $json.ms ?? 0 }}",
+            "name": "={{ $json.name ?? '' }}",
+            "text": "={{ $json.text ?? '' }}",
+            "thread_id": "={{ $json.thread_id ?? '' }}",
+            "wa_id": "={{ $json.wa_id ?? '' }}"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "RC Desk Messages",
+          "mode": "id",
+          "value": "SUN6ma6Bwrk4RqNp"
+        },
+        "operation": "insert",
+        "options": {},
+        "resource": "row"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "69b8e023-ec21-49f7-b508-e04a0bee7d46",
+      "name": "Desk: Bot Reply Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        720
+      ],
+      "parameters": {
+        "jsCode": "// Desk: one line in the chat history saying what the bot answered (the full bot texts are not copied).\nconst c = $input.first().json;\nlet m = {};\ntry { m = $('Read Message').first().json; } catch (e) { m = {}; }\nif (m.is_admin || !c.phone) return [];\nconst LABEL = { greet: 'Sent the welcome message', ask_language: 'Asked for the language', ask_category: 'Asked the business type', send_catalogue: 'Sent the catalogue', send_catalogue_links: 'Sent the catalogue links', resend_catalogue: 'Sent the catalogue again', resend_catalogue_links: 'Sent the catalogue links again', rate_link: 'Sent the rate list link', resend_rates: 'Sent the rate list again', order_high: 'Replied to the order (sales will contact)', order_low: 'Replied to the order', order_retry: 'Asked for the order details again', details_retry: 'Asked for the shop details again', web_order: 'Confirmed the website order', media: 'Acknowledged the photo / file', handoff: 'Told the customer a sales associate will contact', send_pdf: 'Sent the order PDF' };\nconst label = LABEL[c.route];\nif (!label) return [];\nreturn [{ json: { thread_id: 'wa:' + c.phone, channel: 'wa', handle: String(c.phone), name: '', dir: 'out', by: 'bot', kind: 'text', text: '🤖 ' + label, ms: Date.now(), wa_id: '', client_id: '', failed: false } }];\n"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a4b277ee-e59e-4506-b0f4-680f63e59f8d",
+      "name": "Desk: Save Bot Reply",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3080,
+        720
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "display": true,
+              "displayName": "thread_id",
+              "id": "thread_id",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "channel",
+              "id": "channel",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "handle",
+              "id": "handle",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "name",
+              "id": "name",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "dir",
+              "id": "dir",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "by",
+              "id": "by",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "kind",
+              "id": "kind",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "text",
+              "id": "text",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "ms",
+              "id": "ms",
+              "type": "number"
+            },
+            {
+              "display": true,
+              "displayName": "wa_id",
+              "id": "wa_id",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "client_id",
+              "id": "client_id",
+              "type": "string"
+            },
+            {
+              "display": true,
+              "displayName": "failed",
+              "id": "failed",
+              "type": "boolean"
+            }
+          ],
+          "value": {
+            "by": "={{ $json.by ?? '' }}",
+            "channel": "={{ $json.channel ?? '' }}",
+            "client_id": "={{ $json.client_id ?? '' }}",
+            "dir": "={{ $json.dir ?? '' }}",
+            "failed": "={{ $json.failed === true }}",
+            "handle": "={{ $json.handle ?? '' }}",
+            "kind": "={{ $json.kind ?? '' }}",
+            "ms": "={{ $json.ms ?? 0 }}",
+            "name": "={{ $json.name ?? '' }}",
+            "text": "={{ $json.text ?? '' }}",
+            "thread_id": "={{ $json.thread_id ?? '' }}",
+            "wa_id": "={{ $json.wa_id ?? '' }}"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "RC Desk Messages",
+          "mode": "id",
+          "value": "SUN6ma6Bwrk4RqNp"
+        },
+        "operation": "insert",
+        "options": {},
+        "resource": "row"
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "nodeGroups": [

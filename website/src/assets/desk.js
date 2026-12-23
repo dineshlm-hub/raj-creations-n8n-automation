@@ -141,6 +141,7 @@
     for (const b of $$('#tabs button[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === name));
     app.className = 'wrap wide';
     if (name === 'staff') { renderStaff(); return; }
+    if (name === 'leads') { renderLeads(); return; }
     app.innerHTML = `<div class="desk" id="desk"><section class="pane-list" aria-label="Chats"><div id="list-head"></div><div id="list"></div></section>
       <section class="pane-thread" id="thread" aria-label="Conversation"></section></div>`;
     renderListHead(); renderList(); renderThread();
@@ -403,7 +404,7 @@
     app.innerHTML = `<div class="card" style="max-width:640px"><h2>Staff</h2>
       <p class="muted small">Everyone who can use the desk. Each person has their own PIN, so the desk shows who replied and who is handling each chat.</p>
       <div>${list.map((s) => `<div class="staff-row"><span><b>${esc(s.name)}</b>${s.role === 'admin' ? ' <span class="pill">admin</span>' : ''}<br><span class="small muted">${s.last_login ? 'Last login ' + esc(ago(s.last_login)) : 'Not logged in yet'}</span></span>
-        ${s.name === session.name ? '<span class="small muted">you</span>' : `<button class="btn small" type="button" data-remove="${esc(s.name)}">Remove</button>`}</div>`).join('')}</div>
+        <span class="acts" style="margin:0"><button class="btn small" type="button" data-newpin="${esc(s.name)}">New PIN</button>${s.name === session.name ? '<span class="small muted" style="align-self:center">you</span>' : `<button class="btn small" type="button" data-remove="${esc(s.name)}">Remove</button>`}</span></div>`).join('')}</div>
     </div>
     <div class="card" style="max-width:640px"><h2>Add a person</h2>
       <form id="staff-form" autocomplete="off">
@@ -424,12 +425,90 @@
       if (!r2.ok) { err.textContent = r2.message || 'Could not add.'; err.hidden = false; return; }
       renderStaff();
     });
+    for (const b of $$('[data-newpin]')) b.addEventListener('click', async () => {
+      const who = b.dataset.newpin;
+      const pin = (prompt(`New 6-digit PIN for ${who}:`) || '').trim();
+      if (!pin) return;
+      const r2 = await api('staff_pin', { name: who, pin });
+      alert(r2.ok ? `${who}'s PIN is changed. The old PIN no longer works.` : (r2.message || 'Could not change the PIN.'));
+    });
     for (const b of $$('[data-remove]')) b.addEventListener('click', async () => {
       if (!confirm(`Remove ${b.dataset.remove} from the desk? Their PIN stops working at once.`)) return;
       const r2 = await api('staff_remove', { name: b.dataset.remove });
       if (!r2.ok) { alert(r2.message || 'Could not remove.'); return; }
       renderStaff();
     });
+  }
+
+  // ---------- leads (everyone who has messaged the bot, by business type) ----------
+  const TYPES = [['all', 'All'], ['reseller', 'Reseller / New business'], ['retailer', 'Retailer'], ['wholesaler', 'Wholesaler'], ['other', 'Other'], ['unknown', 'Not told yet']];
+  const TYPE_NAME = Object.fromEntries(TYPES);
+  const STAGE = { awaiting_language: 'Choosing language', awaiting_category: 'Choosing business type', awaiting_details: 'Asked for shop details', rate_list_sent: 'Got the rate list',
+    order_received: 'Sent an order', catalogue_sent: 'Got the catalogue', '': 'New' };
+  const stageName = (s) => STAGE[s] || String(s || '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  let leads = null, leadType = 'all', leadQuery = '', leadOrders = false;
+  function leadsShown() {
+    const q = leadQuery.trim().toLowerCase();
+    return (leads || []).filter((l) => (leadType === 'all' || l.type === leadType) && (!leadOrders || l.orders)
+      && (!q || [l.name, l.phone, l.shop, l.city, l.details, l.last_message, l.interested].some((v) => String(v || '').toLowerCase().includes(q))));
+  }
+  async function renderLeads(refresh) {
+    if (!leads || refresh) {
+      app.innerHTML = '<div class="card"><h2>Leads</h2><p><span class="spin"></span> Loading…</p></div>';
+      const r = await api('leads');
+      if (tab !== 'leads') return;
+      if (!r.ok) { app.innerHTML = `<div class="card"><p class="msg err">${esc(r.message || 'Could not load the leads.')}</p></div>`; return; }
+      leads = r.leads || [];
+    }
+    const n = Object.fromEntries(TYPES.map(([k]) => [k, k === 'all' ? leads.length : leads.filter((l) => l.type === k).length]));
+    app.innerHTML = `<div class="leads-top">
+        <input class="search" type="search" id="lq" placeholder="Search name, number, shop, city, message" value="${esc(leadQuery)}" aria-label="Search leads">
+        <button class="btn small" type="button" id="lcsv">⬇ Download sheet</button>
+        <button class="btn small" type="button" id="lref">↻ Refresh</button></div>
+      <div class="chips" role="group" aria-label="Business type">${TYPES.map(([k, nm]) => `<button class="chip" type="button" data-ltype="${k}" aria-pressed="${leadType === k}">${esc(nm)} (${n[k]})</button>`).join('')}
+        <button class="chip" type="button" id="lord" aria-pressed="${leadOrders}">Has website orders</button></div>
+      <div id="lbody"></div>`;
+    $('#lq').addEventListener('input', (e) => { leadQuery = e.target.value; leadsTable(); });
+    $('#lcsv').addEventListener('click', downloadLeads);
+    $('#lref').addEventListener('click', () => renderLeads(true));
+    $('#lord').addEventListener('click', () => { leadOrders = !leadOrders; renderLeads(); });
+    for (const b of $$('[data-ltype]')) b.addEventListener('click', () => { leadType = b.dataset.ltype; renderLeads(); });
+    leadsTable();
+  }
+  function leadsTable() {
+    const list = leadsShown(), box = $('#lbody');
+    if (!list.length) { box.innerHTML = `<p class="empty-pane">${leads.length ? 'No leads match.' : 'No leads yet.'}</p>`; return; }
+    const shown = list.slice(0, 500);
+    box.innerHTML = `<p class="small muted">${list.length} ${list.length === 1 ? 'lead' : 'leads'}${list.length > shown.length ? ` – showing the newest ${shown.length}; use search or Download sheet for all` : ''}</p>
+      <table class="ltable"><thead><tr><th>Name</th><th>Type</th><th>Shop / city</th><th>Stage</th><th>Orders</th><th>Last message</th><th>Last active</th><th></th></tr></thead><tbody>
+      ${shown.map((l) => `<tr>
+        <td><b>${esc(l.name || nice(l.phone))}</b><div class="sub"><a href="tel:+${esc(l.phone)}">${esc(nice(l.phone))}</a></div></td>
+        <td><span class="tpill ${esc(l.type)}">${esc(TYPE_NAME[l.type] || l.type)}</span>${l.paused ? '<div class="sub">Bot paused</div>' : ''}</td>
+        <td>${esc([l.shop, l.city].filter(Boolean).join(', ') || l.details || '–')}${l.state ? `<div class="sub">${esc(l.state)}</div>` : ''}</td>
+        <td>${esc(stageName(l.stage))}</td>
+        <td>${l.orders ? `${l.orders} · ${esc(inr(l.orders_total))}<div class="sub"><a href="${D.base}orders/#${encodeURIComponent(l.last_order)}" target="_blank" rel="noopener">${esc(l.last_order)}</a> ${esc(l.last_order_status)}</div>` : '–'}</td>
+        <td><div class="msgcell">${esc(l.last_message || '')}</div></td>
+        <td class="sub">${l.last_ms ? esc(ago(l.last_ms)) : '–'}</td>
+        <td><button class="btn small" type="button" data-lchat="${esc(l.phone)}">Chat</button></td></tr>`).join('')}
+      </tbody></table>`;
+    for (const b of $$('[data-lchat]')) b.addEventListener('click', () => {
+      const id = 'wa:' + b.dataset.lchat;
+      if (threads.some((t) => t.id === id)) { filter = 'open'; showTab('chats'); openThread(id); }
+      else window.open('https://wa.me/' + b.dataset.lchat, '_blank', 'noopener');
+    });
+  }
+  function downloadLeads() {
+    const cols = [['Name', 'name'], ['Phone', 'phone'], ['Type', (l) => TYPE_NAME[l.type] || l.type], ['Shop', 'shop'], ['City', 'city'], ['State', 'state'], ['Details', 'details'],
+      ['Stage', (l) => stageName(l.stage)], ['Interested in', 'interested'], ['Order value', 'order_value'], ['Website orders', 'orders'], ['Orders total', 'orders_total'],
+      ['Last order', 'last_order'], ['Last message', 'last_message'], ['Last active', (l) => (l.last_ms ? new Date(l.last_ms).toLocaleString('en-IN') : '')],
+      ['First contact', (l) => (l.first_ms ? new Date(l.first_ms).toLocaleString('en-IN') : '')]];
+    // spreadsheet-safe cells: quotes escaped, and text starting with = + - @ is not run as a formula
+    const cell = (v) => { let t = String(v ?? '').replace(/\s+/g, ' ').trim(); if (/^[=+\-@]/.test(t)) t = "'" + t; return /[",]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const rows = [cols.map((c) => c[0]).join(',')].concat(leadsShown().map((l) => cols.map(([, k]) => cell(typeof k === 'function' ? k(l) : l[k])).join(',')));
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    link.download = `raj-creation-leads-${leadType}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
   }
 
   // ---------- refresh ----------
