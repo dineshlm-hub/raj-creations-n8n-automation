@@ -266,6 +266,10 @@
   function messagesHtml() {
     let last = '';
     return messages.map((m) => {
+      if (m.kind === 'history') { // from the bot's notes, before the desk saved each message: exact times aren't known
+        const sep = last !== 'history' ? '<span class="day">Earlier messages (from the bot\'s notes – the bot\'s answers aren\'t saved)</span>' : ''; last = 'history';
+        return `${sep}<div class="bub hist">${linkify(m.text || '')}<span class="meta">Customer · earlier</span></div>`;
+      }
       const d = dayName(m.ms), out = m.dir === 'out', bot = out && m.by === 'bot';
       const sep = d !== last ? `<span class="day">${esc(d)}</span>` : ''; last = d;
       const by = out ? (bot ? 'Bot' : m.by || 'Staff') : '';
@@ -492,9 +496,8 @@
         <td><button class="btn small" type="button" data-lchat="${esc(l.phone)}">Chat</button></td></tr>`).join('')}
       </tbody></table>`;
     for (const b of $$('[data-lchat]')) b.addEventListener('click', () => {
-      const id = 'wa:' + b.dataset.lchat;
-      if (threads.some((t) => t.id === id)) { filter = 'open'; showTab('chats'); openThread(id); }
-      else window.open('https://wa.me/' + b.dataset.lchat, '_blank', 'noopener');
+      // opens the chat here, with the earlier messages the bot noted, even if the customer hasn't written lately
+      filter = 'open'; showTab('chats'); openThread('wa:' + b.dataset.lchat);
     });
   }
   function downloadLeads() {
