@@ -129,7 +129,7 @@ p { margin: 0 0 .8em; }
   border: 0; background: none; padding: 8px; border-radius: 10px; cursor: pointer; text-decoration: none; color: inherit;
 }
 .result:hover, .result.active { background: var(--accent-soft); }
-.result img, .result .ph { width: 52px; height: 66px; object-fit: cover; border-radius: 8px; background: var(--bg); flex: none; }
+.result img, .result .ph { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: var(--bg); flex: none; }
 .result .r-main { flex: 1; min-width: 0; }
 .result .r-code { font-weight: 700; }
 .result .r-sub { font-size: .82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -153,14 +153,14 @@ p { margin: 0 0 .8em; }
   transition: transform .15s ease;
 }
 .cat-card:hover { transform: translateY(-2px); }
-.cat-card img { width: 112px; height: 140px; object-fit: cover; border-radius: 10px; background: var(--bg); }
+.cat-card img { width: 120px; height: 120px; object-fit: cover; border-radius: 10px; background: var(--bg); }
 .cat-card h3 { font-size: 1.2rem; margin-bottom: .25em; }
 .cat-card p { color: var(--muted); font-size: .9rem; margin: 0 0 .5em; }
 .cat-card .count { font-size: .8rem; font-weight: 600; color: var(--accent); }
 @media (min-width: 760px) {
   .cat-cards { grid-template-columns: repeat(3, 1fr); }
   .cat-card { grid-template-columns: 1fr; padding: 12px; }
-  .cat-card img { width: 100%; height: 300px; }
+  .cat-card img { width: 100%; height: auto; aspect-ratio: 1; }
 }
 
 .price-cta {
@@ -223,7 +223,7 @@ p { margin: 0 0 .8em; }
 }
 @media (hover: hover) { .card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(36, 28, 34, .06), 0 14px 30px rgba(36, 28, 34, .1); } }
 .card.flash { outline: 3px solid var(--accent); }
-.card-img { border: 0; padding: 0; background: var(--bg); cursor: zoom-in; display: block; width: 100%; aspect-ratio: 4 / 5; position: relative; }
+.card-img { border: 0; padding: 0; background: var(--bg); cursor: zoom-in; display: block; width: 100%; aspect-ratio: 1; position: relative; }
 .card-img img { width: 100%; height: 100%; object-fit: cover; }
 .card-img .more { position: absolute; right: 8px; bottom: 8px; background: rgba(36, 28, 34, .78); color: #fff; font-size: .75rem; font-weight: 600; border-radius: 999px; padding: 3px 9px; }
 .card-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
@@ -271,7 +271,7 @@ dialog.sheet::backdrop { background: rgba(36, 28, 34, .55); }
 .rrow .r-nums { grid-column: 1; font-size: .85rem; }
 .rrow .r-rate { font-weight: 700; color: var(--ok); font-size: 1rem; }
 .rrow .r-act { grid-column: 2; grid-row: 1 / span 3; }
-.rrow .r-photo { width: 44px; height: 56px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--bg); cursor: zoom-in; position: relative; }
+.rrow .r-photo { width: 52px; height: 52px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--bg); cursor: zoom-in; position: relative; }
 .rrow .r-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .rrow .r-photo::after { content: "⤢"; position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; border-radius: 4px; background: rgba(36, 28, 34, .75); color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
 .v-imgs button { display: block; width: 100%; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--bg); cursor: zoom-in; }
@@ -408,7 +408,7 @@ dialog.lightbox::backdrop { background: #141013; }
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 48px; align-content: start; }
   .hero > :not(.hero-art) { grid-column: 1; }
   .hero-art { display: grid; grid-column: 2; grid-row: 1 / span 6; align-self: start; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
-  .hero-art a { display: block; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--bg); box-shadow: 0 2px 4px rgba(36, 28, 34, .06), 0 12px 28px rgba(36, 28, 34, .12); }
+  .hero-art a { display: block; border-radius: 14px; overflow: hidden; aspect-ratio: 1; background: var(--bg); box-shadow: 0 2px 4px rgba(36, 28, 34, .06), 0 12px 28px rgba(36, 28, 34, .12); }
   .hero-art a:nth-child(even) { transform: translateY(22px); }
   .hero-art img { width: 100%; height: 100%; object-fit: cover; }
 }

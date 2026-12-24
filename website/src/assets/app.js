@@ -320,7 +320,7 @@
 
   function rateRow(r, { photo = false } = {}) {
     const u = unit(r);
-    const ph = photo && r.item ? `<button class="r-photo" type="button" data-photo="${r.item.id}" data-rk="${esc(r.key)}" aria-label="${esc(tr('lb.open'))} ${esc(r.code)}"><img src="${BASE}${r.item.imgs[0].s}" alt="" loading="lazy" width="44" height="56"></button>` : '';
+    const ph = photo && r.item ? `<button class="r-photo" type="button" data-photo="${r.item.id}" data-rk="${esc(r.key)}" aria-label="${esc(tr('lb.open'))} ${esc(r.code)}"><img src="${BASE}${r.item.imgs[0].s}" alt="" loading="lazy" width="52" height="52"></button>` : '';
     const code = r.item ? `<a href="${BASE}${r.item.cat}/#${r.item.id}" data-open="${r.item.id}">${esc(r.code)}</a>` : esc(r.code);
     return `<div class="rrow${ph ? ' has-photo' : ''}">${ph}<div class="r-head"><span class="r-code">${code}</span></div>`
       + (r.desc ? `<div class="r-desc">${esc(noteTr(r.desc))}</div>` : '')
@@ -397,7 +397,7 @@
         price = `<div class="r-price">${esc(it.rates.length > 1 ? tr('fromPrice', { p: min }) : min)} ${esc(tr('perDozen'))}</div>`;
       }
       return `<a class="result" role="option" id="res-${i}" href="${BASE}${it.cat}/#${it.id}" data-open="${it.id}">`
-        + `<img src="${BASE}${img.s}" alt="" loading="lazy" width="52" height="66">`
+        + `<img src="${BASE}${img.s}" alt="" loading="lazy" width="56" height="56">`
         + `<span class="r-main"><span class="r-code">${esc(title(it))}</span><span class="r-sub" style="display:block">${esc(catName(it.cat))}${it.note ? ' · ' + esc(noteTr(it.note)) : ''}</span>${price}</span></a>`;
     }
     const r = e.r;
@@ -681,7 +681,7 @@
       return;
     }
     box.innerHTML = list.map((c, i) => `<a class="cat-card" href="${BASE}${c.id}/">`
-      + `<img src="${BASE}${c.cover}" srcset="${BASE}${c.coverS} 240w, ${BASE}${c.cover} 480w" sizes="(min-width: 720px) 400px, 112px" alt="${esc(catName(c.id))}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="480" height="600">`
+      + `<img src="${BASE}${c.cover}" srcset="${BASE}${c.coverS} 240w, ${BASE}${c.cover} 480w" sizes="(min-width: 720px) 400px, 112px" alt="${esc(catName(c.id))}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="480" height="480">`
       + `<div><h3>${esc(catName(c.id))}</h3><p>${esc(catText(c.id, 1))}</p><span class="count">${esc(tr('items', { n: c.items.length }))}</span></div></a>`).join('');
   }
 

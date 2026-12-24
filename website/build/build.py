@@ -44,7 +44,7 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", str(s).lower()).strip("-")
 
 
-PHOTO_W, PHOTO_H = 1200, 1500  # every item photo, catalogue page or folder photo: the same 4:5 portrait frame
+PHOTO_W, PHOTO_H = 1200, 1200  # every item photo, catalogue page or folder photo: the same square frame
 THUMB_H = round(THUMB_W * PHOTO_H / PHOTO_W)
 
 
@@ -64,34 +64,37 @@ def photo_rect(page):
     return pymupdf.Rect(u.x0, max([u.y0] + [h + 4 for h in head]), u.x1, u.y1)
 
 
+CANVAS = (0xFA, 0xF6, 0xF1)  # the site's card background (--bg), so every photo sits on the same colour
+FRAME_PAD = 0.045           # margin around each photo, as a share of the frame
+
+
 def standard_frame(im):
-    """Any product photo -> the standard 1200 x 1500 frame. Plain borders are trimmed first, so every product fills the
-    frame alike; a photo of another shape loses at most 12 % of its long side, and any space left is filled with the
-    photo's own background colour (from its edges), so no product is cut off and no card shows a band of other colour."""
+    """Any product photo -> the standard 1200 x 1200 frame, never cutting into the product.
+    Plain borders around the product are trimmed first (keeping a little of the photo's own background), then the whole
+    photo is scaled to fit inside an even margin and placed on the site's card colour with softly rounded corners and a
+    faint shadow, so photos with white, grey or dark backgrounds all look alike on the site."""
     import numpy as np
+    from PIL import ImageDraw, ImageFilter
     a = np.asarray(im).astype(int)
     edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
     bg = np.median(edge, axis=0)
     busy = np.abs(a - bg).max(axis=2) > 18
     rows, cols = np.where(busy.mean(axis=1) > 0.01)[0], np.where(busy.mean(axis=0) > 0.01)[0]
     if len(rows) > 10 and len(cols) > 10:
-        m = 0.01  # keep a hair of the background around the product
-        y0, y1 = max(0, rows[0] - round(m * im.height)), min(im.height, rows[-1] + 1 + round(m * im.height))
-        x0, x1 = max(0, cols[0] - round(m * im.width)), min(im.width, cols[-1] + 1 + round(m * im.width))
-        im = im.crop((x0, y0, x1, y1))
-    f = PHOTO_W / PHOTO_H
-    if im.width / im.height > f:  # too wide: trim the sides a little
-        keep = max(im.height * f, im.width * 0.88)
-        x = (im.width - keep) / 2
-        im = im.crop((round(x), 0, round(x + keep), im.height))
-    else:  # too tall
-        keep = max(im.width / f, im.height * 0.88)
-        y = (im.height - keep) / 2
-        im = im.crop((0, round(y), im.width, round(y + keep)))
-    s = min(PHOTO_W / im.width, PHOTO_H / im.height)
+        m = round(0.03 * max(im.width, im.height))  # keep some of the photo's own background around the product
+        im = im.crop((max(0, cols[0] - m), max(0, rows[0] - m), min(im.width, cols[-1] + 1 + m), min(im.height, rows[-1] + 1 + m)))
+    box_w, box_h = PHOTO_W * (1 - 2 * FRAME_PAD), PHOTO_H * (1 - 2 * FRAME_PAD)
+    s = min(box_w / im.width, box_h / im.height)
     im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
-    canvas = Image.new("RGB", (PHOTO_W, PHOTO_H), tuple(int(x) for x in bg))
-    canvas.paste(im, ((PHOTO_W - im.width) // 2, (PHOTO_H - im.height) // 2))
+    x, y = (PHOTO_W - im.width) // 2, (PHOTO_H - im.height) // 2
+    r = round(0.022 * PHOTO_W)
+    canvas = Image.new("RGB", (PHOTO_W, PHOTO_H), CANVAS)
+    shadow = Image.new("L", (PHOTO_W, PHOTO_H), 0)
+    ImageDraw.Draw(shadow).rounded_rectangle((x, y + 8, x + im.width, y + im.height + 8), r, fill=46)
+    canvas.paste((60, 44, 52), (0, 0), shadow.filter(ImageFilter.GaussianBlur(14)))
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, im.width - 1, im.height - 1), r, fill=255)
+    canvas.paste(im, (x, y), mask)
     return canvas
 
 
@@ -105,7 +108,7 @@ def render_images(force):
     -f.webp (full). Drawn again when this way of cutting changes (img/.pages-sig)."""
     sizes = {}
     sig_file = OUT / "img" / ".pages-sig"
-    sig = hashlib.md5(b"product-photo-4x5-v1").hexdigest()
+    sig = hashlib.md5(b"product-photo-square-v1").hexdigest()
     if not sig_file.exists() or sig_file.read_text().strip() != sig:
         force = True
     for cat in CATEGORIES:
@@ -497,14 +500,14 @@ def prerender(catalogue, en, nav):
     out["catcards"] = "".join(
         f'<a class="cat-card" href="{{{{base}}}}{c["id"]}/"><img src="{{{{base}}}}{c["cover"]}" '
         f'srcset="{{{{base}}}}{c["coverS"]} 240w, {{{{base}}}}{c["cover"]} 480w" sizes="(min-width: 720px) 400px, 112px" alt="{e(cats[c["id"]][0])}" '
-        f'{FIRST if i == 0 else LAZY} width="480" height="600">'
+        f'{FIRST if i == 0 else LAZY} width="480" height="480">'
         f'<div><h3>{e(cats[c["id"]][0])}</h3><p>{e(cats[c["id"]][1])}</p><span class="count">{e(tr("items", n=len(c["items"])))}</span></div></a>'
         for i, c in enumerate(catalogue["categories"]))
     # home page, wide screens: four real product photos beside the heading (2nd item of each category, then one more)
     cs = catalogue["categories"]
     picks = [c["items"][min(1, len(c["items"]) - 1)] for c in cs] + [cs[1]["items"][min(4, len(cs[1]["items"]) - 1)]]
     out["heroart"] = "".join(
-        f'<a href="{{{{base}}}}{it["cat"]}/#{it["id"]}" tabindex="-1"><img src="{{{{base}}}}{it["imgs"][0]["m"]}" alt="" width="360" height="450" loading="lazy" decoding="async"></a>'
+        f'<a href="{{{{base}}}}{it["cat"]}/#{it["id"]}" tabindex="-1"><img src="{{{{base}}}}{it["imgs"][0]["m"]}" alt="" width="360" height="360" loading="lazy" decoding="async"></a>'
         for it in picks[:4])
     for c in catalogue["categories"]:
         name = cats[c["id"]][0]
