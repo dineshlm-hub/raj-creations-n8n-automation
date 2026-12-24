@@ -61,7 +61,7 @@ window.RC_I18N = {
     'lang.label': { en: 'Language', hi: 'भाषा', ta: 'மொழி', te: 'భాష', gu: 'ભાષા' },
 
     'home.eyebrow': { en: 'Manufacturer & wholesale supplier', hi: 'निर्माता और होलसेल सप्लायर', ta: 'உற்பத்தியாளர் & மொத்த விற்பனையாளர்', te: 'తయారీదారు & హోల్‌సేల్ సరఫరాదారు', gu: 'ઉત્પાદક અને હોલસેલ સપ્લાયર' },
-    'home.h1': { en: 'Hair accessories for your shop, at wholesale rates', hi: 'आपकी दुकान के लिए हेयर एक्सेसरीज़, होलसेल रेट पर', ta: 'உங்கள் கடைக்கு ஹேர் ஆக்சஸரீஸ், மொத்த விலையில்', te: 'మీ షాప్ కోసం హెయిర్ యాక్సెసరీస్, హోల్‌సేల్ రేట్లకు', gu: 'તમારી દુકાન માટે હેર એક્સેસરીઝ, હોલસેલ ભાવે' },
+    'home.h1': { en: 'Hair accessories for your shop, <span class="hl">at wholesale rates</span>', hi: 'आपकी दुकान के लिए हेयर एक्सेसरीज़, <span class="hl">होलसेल रेट पर</span>', ta: 'உங்கள் கடைக்கு ஹேர் ஆக்சஸரீஸ், <span class="hl">மொத்த விலையில்</span>', te: 'మీ షాప్ కోసం హెయిర్ యాక్సెసరీస్, <span class="hl">హోల్‌సేల్ రేట్లకు</span>', gu: 'તમારી દુકાન માટે હેર એક્સેસરીઝ, <span class="hl">હોલસેલ ભાવે</span>' },
     'home.lede': {
       en: 'Claw clips, scrunchies, rubber bands, hair bun donuts and tie bows. Browse the catalogue, or type an item code in the search box above.',
       hi: 'क्लॉ क्लिप, स्क्रंचीज़, रबर बैंड, हेयर बन डोनट और टाई बो। कैटलॉग देखें, या ऊपर सर्च बॉक्स में आइटम कोड लिखें।',

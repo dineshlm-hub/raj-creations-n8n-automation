@@ -6,9 +6,10 @@
 <body data-page="{{page}}" data-cat="{{cat}}" data-base="{{base}}">
 {{header}}
 <main id="main" tabindex="-1">
-  <section class="hero wrap">
+  <section class="wrap hero-wrap">
+  <div class="hero">
     <p class="eyebrow" data-i18n="home.eyebrow">Manufacturer &amp; wholesale supplier</p>
-    <h1 data-i18n="home.h1">Hair accessories for your shop, at wholesale rates</h1>
+    <h1 data-i18n-html="home.h1">Hair accessories for your shop, <span class="hl">at wholesale rates</span></h1>
     <p class="lede" data-i18n="home.lede">Claw clips, scrunchies, rubber bands, hair bun donuts and tie bows. Browse the catalogue, or type an item code in the search box above.</p>
     <ul class="facts">
       <li data-i18n-html="home.fact1">Minimum order from <strong>₹5,000</strong> (before GST)</li>
@@ -18,6 +19,7 @@
     </ul>
     <p class="notice promo" id="promo">{{promo}}</p>
     <div class="hero-art" aria-hidden="true">{{heroart}}</div>
+  </div>
   </section>
 
   <section class="wrap">

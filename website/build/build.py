@@ -243,7 +243,7 @@ def render_app_icons():
             "manifest_rates": f"{rates_url}app.webmanifest?v={ver(rates_dir / 'app.webmanifest')}"}
 
 
-def write_service_worker(catalogue, fill, nav):
+def write_service_worker(catalogue, fill, nav, extra_photos=()):
     """sw.js at the site root (so it covers every page), with the files to save for offline use:
     CORE = pages, scripts, fonts, data (saved at once); PHOTOS = catalogue photos at phone size (the installed app
     saves them once). The secret rate-list page is never listed here: sw.js can be read by anyone."""
@@ -252,7 +252,7 @@ def write_service_worker(catalogue, fill, nav):
             f"/assets/fonts/inter-latin.woff2?v={fill['v_inter']}", f"/assets/fonts/inter-rupee.woff2?v={fill['v_rupee']}",
             f"/assets/fonts/playfair-latin.woff2?v={fill['v_playfair']}", fill["manifest"], fill["apple_icon"],
             *["/" + v for v in nav.values()]]
-    photos = list(dict.fromkeys("/" + im[k] for c in catalogue["categories"] for it in c["items"] for im in it["imgs"] for k in ("s", "t")))
+    photos = list(dict.fromkeys([*("/" + im[k] for c in catalogue["categories"] for it in c["items"] for im in it["imgs"] for k in ("s", "t")), *extra_photos]))
     lists = json.dumps(core) + json.dumps(photos)
     version = hashlib.md5((lists + (SRC / "sw.js").read_text(encoding="utf8")).encode()).hexdigest()[:8]
     js = (SRC / "sw.js").read_text(encoding="utf8").replace("'__VERSION__'", json.dumps(version)) \
@@ -481,7 +481,50 @@ def i18n_en():
         return None
 
 
-def prerender(catalogue, en, nav):
+HERO_PICKS = ["RC 200", "970", "RC 266", "322", "TESLA 703", "940"]  # home banner photos (same as the poster), in order
+
+
+def render_hero_tiles(catalogue):
+    """Six square product photos for the home banner: img/hero/<item id>.webp (480 px), cut from each item's first
+    photo without the standard frame's margin, so the banner shows the products edge to edge. Items in HERO_PICKS
+    first; if one is gone from the catalogue, another item whose photo is close to square takes its place."""
+    import numpy as np
+    items = {code: it for c in catalogue["categories"] for it in c["items"] for code in it["codes"]}
+    def inner(it):
+        im = Image.open(OUT / it["imgs"][0]["f"].split("?")[0]).convert("RGB")
+        a = np.asarray(im).astype(int)
+        m = np.abs(a - np.array(CANVAS)).max(axis=2) > 40
+        r, c = np.where(m.mean(axis=1) > 0.05)[0], np.where(m.mean(axis=0) > 0.05)[0]
+        if len(r) < 10 or len(c) < 10:
+            return None
+        pad = round(0.025 * im.width)  # skip the rounded corners
+        return im.crop((c[0] + pad, r[0] + pad, c[-1] - pad, r[-1] - pad))
+    picks, seen = [], set()
+    pool = [items[k] for k in HERO_PICKS if k in items] + [it for c in catalogue["categories"] for it in c["items"]]
+    out_dir = OUT / "img" / "hero"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for it in pool:
+        if len(picks) == 6:
+            break
+        if it["id"] in seen:
+            continue
+        seen.add(it["id"])
+        im = inner(it)
+        if im is None or not 0.8 <= im.width / im.height <= 1.25:
+            continue
+        side = min(im.width, im.height)
+        x, y = (im.width - side) // 2, (im.height - side) // 2
+        dst = out_dir / f"{it['id']}.webp"
+        im.crop((x, y, x + side, y + side)).resize((480, 480), Image.LANCZOS).save(dst, "WEBP", quality=74, method=6)
+        rel = dst.relative_to(OUT).as_posix()
+        picks.append({"item": it, "src": f"{rel}?v={ver(dst)}"})
+    for old in out_dir.glob("*.webp"):
+        if old.stem not in {p["item"]["id"] for p in picks}:
+            old.unlink()
+    return picks
+
+
+def prerender(catalogue, en, nav, hero=()):
     """HTML for the parts app.js would otherwise add after loading, so nothing jumps around (CLS)."""
     e = lambda v: html.escape(str(v), quote=True)
     out = {f"nav_{k.replace('-', '')}": v for k, v in nav.items()}
@@ -503,12 +546,11 @@ def prerender(catalogue, en, nav):
         f'{FIRST if i == 0 else LAZY} width="480" height="480">'
         f'<div><h3>{e(cats[c["id"]][0])}</h3><p>{e(cats[c["id"]][1])}</p><span class="count">{e(tr("items", n=len(c["items"])))}</span></div></a>'
         for i, c in enumerate(catalogue["categories"]))
-    # home page, wide screens: four real product photos beside the heading (2nd item of each category, then one more)
-    cs = catalogue["categories"]
-    picks = [c["items"][min(1, len(c["items"]) - 1)] for c in cs] + [cs[1]["items"][min(4, len(cs[1]["items"]) - 1)]]
+    # home banner: six product photos (four on phones), each opens its item
     out["heroart"] = "".join(
-        f'<a href="{{{{base}}}}{it["cat"]}/#{it["id"]}" tabindex="-1"><img src="{{{{base}}}}{it["imgs"][0]["m"]}" alt="" width="360" height="360" loading="lazy" decoding="async"></a>'
-        for it in picks[:4])
+        f'<a href="{{{{base}}}}{h["item"]["cat"]}/#{h["item"]["id"]}" tabindex="-1"><img src="{{{{base}}}}{h["src"]}" alt="" width="240" height="240" '
+        f'{LAZY + " " if i > 3 else ""}decoding="async"></a>'
+        for i, h in enumerate(hero))
     for c in catalogue["categories"]:
         name = cats[c["id"]][0]
         cards = []
@@ -621,7 +663,8 @@ def main():
     for name in ("app.js", "i18n.js", "orders.js", "desk.js"):
         minify(SRC / "assets" / name, OUT / "assets" / name)
     shutil.copytree(SRC / "assets" / "fonts", OUT / "assets" / "fonts", dirs_exist_ok=True)
-    fill = prerender(catalogue, i18n_en(), nav)
+    hero = render_hero_tiles(catalogue)
+    fill = prerender(catalogue, i18n_en(), nav, hero)
     fill["css"] = css
     fill.update(render_app_icons())
     for key, path in (("v_app", "assets/app.js"), ("v_i18n", "assets/i18n.js"), ("v_logo", "assets/logo-mark.webp"),
@@ -629,7 +672,7 @@ def main():
                       ("v_playfair", "assets/fonts/playfair-latin.woff2"), ("v_orders", "assets/orders.js"),
                       ("v_desk", "assets/desk.js")):
         fill[key] = ver(OUT / path)
-    n_core, n_photos = write_service_worker(catalogue, fill, nav)
+    n_core, n_photos = write_service_worker(catalogue, fill, nav, ["/" + h["src"] for h in hero])
     for name in (".htaccess", "robots.txt", "404.html"):
         if (SRC / name).exists():
             shutil.copy(SRC / name, OUT / name)
