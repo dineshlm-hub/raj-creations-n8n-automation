@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Inter";font-weight:400 700;src:url(inter-latin.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400 700;src:url(inter-rupee.woff2) format("woff2");unicode-range:U+20B9}
+@font-face{font-family:"Playfair Display";font-weight:600 700;src:url(playfair-latin.woff2) format("woff2")}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1240px;height:1754px;background:#140e12}
+@media print{html,body{height:1754px;overflow:hidden}}
+.poster{position:relative;width:1240px;height:1754px;overflow:hidden;color:#f4ece0;font-family:Inter,sans-serif;
+  background:radial-gradient(1100px 800px at 85% 8%,#4a2232 0%,rgba(74,34,50,0) 60%),radial-gradient(900px 700px at 0% 60%,#2e1a26 0%,rgba(46,26,38,0) 65%),linear-gradient(180deg,#1b1318 0%,#120c10 100%);
+  padding:72px 80px 0}
+.glow{position:absolute;inset:auto -200px -260px auto;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,rgba(156,61,90,.45),rgba(156,61,90,0) 70%)}
+.top{display:flex;align-items:center;justify-content:space-between;position:relative}
+.logo{height:118px;mix-blend-mode:screen;display:block}
+.badge{border:1.5px solid rgba(217,183,122,.6);color:#e3c58e;border-radius:999px;padding:14px 26px;font-size:19px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+h1{font-family:"Playfair Display",serif;font-weight:700;font-size:88px;line-height:1.02;letter-spacing:-.01em;margin-top:34px;position:relative}
+h1 .rose{color:#f0a6bd} h1 .gold{color:#e3c58e}
+.sub{font-size:28px;line-height:1.42;color:#cdbfc4;margin-top:20px;max-width:960px;position:relative}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:32px;position:relative}
+.col{display:flex;flex-direction:column;gap:22px}
+.col:nth-child(2n){margin-top:46px}
+.tile{aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff;padding:7px;box-shadow:0 22px 44px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3)}
+.tile img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.col:nth-child(1) .tile:nth-child(1){transform:rotate(-2deg)} .col:nth-child(2) .tile:nth-child(2){transform:rotate(1.6deg)}
+.col:nth-child(3) .tile:nth-child(1){transform:rotate(1.4deg)} .col:nth-child(4) .tile:nth-child(2){transform:rotate(-1.8deg)}
+.chips{display:flex;gap:14px;margin-top:30px;position:relative}
+.chip{border:1.5px solid rgba(244,236,224,.28);border-radius:999px;padding:12px 24px;font-size:23px;font-weight:600;color:#f4ece0;background:rgba(255,255,255,.04)}
+.chip.gold{border-color:rgba(227,197,142,.7);color:#e3c58e}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px;position:relative}
+.perk{border-radius:18px;padding:22px 24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
+.perk b{display:block;font-family:"Playfair Display",serif;font-size:35px;line-height:1.1;color:#fff}
+.perk span{display:block;font-size:20px;color:#cdbfc4;margin-top:8px;line-height:1.35}
+.cta{position:absolute;left:80px;right:80px;bottom:64px;background:#faf6f1;color:#241c22;border-radius:28px;padding:30px 40px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.cta .k{font-size:19px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#9c3d5a}
+.cta .url{font-family:"Playfair Display",serif;font-weight:700;font-size:76px;line-height:1.05;margin-top:6px}
+.cta .ph{font-size:23px;color:#4a3f45;margin-top:12px}
+.cta .ph strong{color:#241c22}
+.qr{text-align:center}
+.qr img{width:170px;height:170px;display:block;background:#fff;padding:12px;border-radius:14px;border:2px solid #e9e0d8}
+.qr span{display:block;font-size:17px;font-weight:600;color:#6e6168;margin-top:8px}
+</style></head><body><div class="poster">
+<div class="glow"></div>
+<div class="top"><img class="logo" src="logo.png" alt="Raj Creation"><div class="badge">Manufacturer &amp; Wholesaler</div></div>
+<h1>Hair accessories<br>for your shop, at<br><span class="rose">wholesale</span> <span class="gold">rates.</span></h1>
+<p class="sub">Claw clips, scrunchies, rubber bands, hair bun donuts and tie bows – direct from the manufacturer.</p>
+<div class="grid">
+ <div class="col"><div class="tile"><img src="tiles/clutchers_3.jpg"></div><div class="tile"><img src="tiles/scrunchies_24.jpg"></div></div>
+ <div class="col"><div class="tile"><img src="tiles/tie-bow_11.jpg"></div><div class="tile"><img src="tiles/scrunchies_1.jpg"></div></div>
+ <div class="col"><div class="tile"><img src="tiles/scrunchies_10.jpg"></div><div class="tile"><img src="tiles/clutchers_11.jpg"></div></div>
+ <div class="col"><div class="tile"><img src="tiles/scrunchies_x-970.jpg"></div><div class="tile"><img src="tiles/tie-bow_x-rc-266.jpg"></div></div>
+</div>
+<div class="perks">
+ <div class="perk"><b>₹5,000</b><span>Minimum order<br>(before GST)</span></div>
+ <div class="perk"><b>140+ designs</b><span>Clutchers, scrunchies, bands<br>&amp; tie bows</span></div>
+ <div class="perk"><b>Buy more,<br>pay less</b><span>Lower prices on bigger orders</span></div>
+</div>
+<div class="cta"><div><div class="k">Full catalogue &amp; rate list</div><div class="url">rajcreation.info</div>
+ <div class="ph">WhatsApp <strong>+91 93227 02543</strong> &nbsp;·&nbsp; Call <strong>+91 91122 96139</strong></div></div>
+ <div class="qr"><img src="qr.svg" alt=""><span>Scan to open</span></div></div>
+</div></body></html>
