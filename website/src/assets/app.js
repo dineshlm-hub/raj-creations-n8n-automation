@@ -1062,5 +1062,28 @@
   addEventListener('offline', offlineBar);
   offlineBar();
 
+  // Home page poster: "Share on WhatsApp" shares the poster picture itself where the phone can (Android, iPhone),
+  // otherwise the link opens WhatsApp with a message and the website address. The picture is fetched when the
+  // poster comes into view, so the share sheet opens straight from the tap (iPhones need that).
+  const posterBtn = $('#poster-share'), posterImg = $('.poster-thumb');
+  if (posterBtn && posterImg && navigator.canShare && window.IntersectionObserver) {
+    let file = null;
+    const io = new IntersectionObserver((seen) => {
+      if (!seen.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      fetch(posterImg.getAttribute('href')).then((r) => (r.ok ? r.blob() : null)).then((b) => {
+        const f = b && new File([b], 'Raj Creation poster.jpg', { type: 'image/jpeg' });
+        if (f && navigator.canShare({ files: [f] })) file = f;
+      }).catch(() => {});
+    }, { rootMargin: '300px' });
+    io.observe(posterBtn);
+    posterBtn.addEventListener('click', (e) => {
+      if (!file) return;
+      e.preventDefault();
+      navigator.share({ files: [file], text: decodeURIComponent(posterBtn.href.split('text=')[1] || '') })
+        .catch((err) => { if (err && err.name !== 'AbortError') open(posterBtn.href, '_blank', 'noopener'); });
+    });
+  }
+
   init();
 })();

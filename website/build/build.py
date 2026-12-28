@@ -13,6 +13,7 @@ import hashlib
 import html
 import io
 import json
+import urllib.parse
 import re
 import shutil
 import subprocess
@@ -484,6 +485,21 @@ def i18n_en():
 HERO_PICKS = ["RC 200", "970", "RC 266", "322", "TESLA 703", "940"]  # home banner photos (same as the poster), in order
 
 
+POSTER_DIR = ROOT / "marketing" / "poster"  # the printed poster (made from marketing/poster/poster.html)
+
+
+def poster_assets():
+    """The poster for the home page: a 480 px preview, plus the share JPG and the A4 PDF to download."""
+    jpg, pdf = POSTER_DIR / "Raj Creation poster (WhatsApp, Instagram).jpg", POSTER_DIR / "Raj Creation poster (A4 print).pdf"
+    dst = OUT / "assets"
+    shutil.copy(jpg, dst / "raj-creation-poster.jpg")
+    shutil.copy(pdf, dst / "raj-creation-poster.pdf")
+    im = Image.open(jpg).convert("RGB")
+    im.resize((480, round(480 * im.height / im.width)), Image.LANCZOS).save(dst / "poster-480.webp", "WEBP", quality=78, method=6)
+    return {k: f"assets/{n}?v={ver(dst / n)}" for k, n in
+            (("poster_jpg", "raj-creation-poster.jpg"), ("poster_pdf", "raj-creation-poster.pdf"), ("poster_img", "poster-480.webp"))}
+
+
 def render_hero_tiles(catalogue):
     """Six square product photos for the home banner: img/hero/<item id>.webp (480 px), cut from each item's first
     photo without the standard frame's margin, so the banner shows the products edge to edge. Items in HERO_PICKS
@@ -664,15 +680,20 @@ def main():
         minify(SRC / "assets" / name, OUT / "assets" / name)
     shutil.copytree(SRC / "assets" / "fonts", OUT / "assets" / "fonts", dirs_exist_ok=True)
     hero = render_hero_tiles(catalogue)
+    n_items = sum(len(c["items"]) for c in catalogue["categories"])
+    min_order = min(x["mov"] for x in config.BUSINESS_TYPES if x.get("mov"))  # the smallest order anyone can place
+    home_vars = {**poster_assets(), "designs": n_items // 10 * 10, "mov": f"₹{min_order:,}",
+                 "share_text": urllib.parse.quote(f"Raj Creation – wholesale hair accessories. Catalogue and rates: {config.SITE_URL}")}
     fill = prerender(catalogue, i18n_en(), nav, hero)
     fill["css"] = css
+    fill.update(home_vars)
     fill.update(render_app_icons())
     for key, path in (("v_app", "assets/app.js"), ("v_i18n", "assets/i18n.js"), ("v_logo", "assets/logo-mark.webp"),
                       ("v_inter", "assets/fonts/inter-latin.woff2"), ("v_rupee", "assets/fonts/inter-rupee.woff2"),
                       ("v_playfair", "assets/fonts/playfair-latin.woff2"), ("v_orders", "assets/orders.js"),
                       ("v_desk", "assets/desk.js")):
         fill[key] = ver(OUT / path)
-    n_core, n_photos = write_service_worker(catalogue, fill, nav, ["/" + h["src"] for h in hero])
+    n_core, n_photos = write_service_worker(catalogue, fill, nav, ["/" + h["src"] for h in hero] + ["/" + home_vars["poster_img"]])
     for name in (".htaccess", "robots.txt", "404.html"):
         if (SRC / name).exists():
             shutil.copy(SRC / name, OUT / name)

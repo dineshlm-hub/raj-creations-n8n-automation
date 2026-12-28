@@ -11,28 +11,53 @@
     <p class="eyebrow" data-i18n="home.eyebrow">Manufacturer &amp; wholesale supplier</p>
     <h1 data-i18n-html="home.h1">Hair accessories for your shop, <span class="hl">at wholesale rates</span></h1>
     <p class="lede" data-i18n="home.lede">Claw clips, scrunchies, rubber bands, hair bun donuts and tie bows. Browse the catalogue, or type an item code in the search box above.</p>
+    <div class="hero-btns">
+      <a class="btn gold" href="#catalogue" data-i18n="home.browse">Browse the catalogue</a>
+      <a class="btn glass wa-link" href="#" data-wa="Hi, please share the rate list." data-i18n="cta.btn">Get rates on WhatsApp</a>
+    </div>
+    <div class="hero-art" aria-hidden="true">{{heroart}}</div>
+    <ul class="perks">
+      <li><b>{{mov}}</b><span data-i18n="home.perk1">Minimum order (before GST)</span></li>
+      <li><b>{{designs}}+</b><span data-i18n="home.perk2">designs: clutchers, scrunchies, bands &amp; tie bows</span></li>
+      <li><b data-i18n="home.perk3t">Buy more, pay less</b><span data-i18n-html="home.fact3"><strong>Lower prices</strong> on bigger orders</span></li>
+    </ul>
     <ul class="facts">
-      <li data-i18n-html="home.fact1">Minimum order from <strong>₹5,000</strong> (before GST)</li>
       <li data-i18n-html="home.fact2"><strong>Full packets / boxes</strong> only</li>
       <li data-i18n-html="home.fact4">Under {{item_below}}: <strong>at least {{item_n}} packets / boxes</strong> of each item</li>
-      <li data-i18n-html="home.fact3"><strong>Lower prices</strong> on bigger orders</li>
     </ul>
-    <p class="notice promo" id="promo">{{promo}}</p>
-    <div class="hero-art" aria-hidden="true">{{heroart}}</div>
   </div>
+  <p class="notice promo home-promo" id="promo">{{promo}}</p>
   </section>
 
-  <section class="wrap">
+  <section class="wrap" id="catalogue">
     <h2 class="section-title" data-i18n="home.catalogue">Catalogue</h2>
     <div class="cat-cards" id="cat-cards">{{catcards}}</div>
   </section>
 
-  <section class="wrap price-cta" id="price-cta">
+  <section class="wrap" id="poster">
+  <div class="poster-share">
+    <a class="poster-thumb" href="{{base}}{{poster_jpg}}" target="_blank" rel="noopener"><img src="{{base}}{{poster_img}}" alt="Raj Creation poster" width="480" height="679" loading="lazy" decoding="async"></a>
+    <div class="poster-text">
+      <p class="eyebrow" data-i18n="poster.eyebrow">Share Raj Creation</p>
+      <h2 data-i18n="poster.title">Know another shop owner?</h2>
+      <p data-i18n="poster.text">Send them our poster. The QR code on it opens this website with the full catalogue.</p>
+      <div class="poster-btns">
+        <a class="btn wa" id="poster-share" href="https://api.whatsapp.com/send?text={{share_text}}" target="_blank" rel="noopener" data-i18n="poster.share">Share on WhatsApp</a>
+        <a class="btn ghost" href="{{base}}{{poster_jpg}}" download="Raj Creation poster.jpg" data-i18n="poster.dl">Download poster</a>
+        <a class="btn ghost" href="{{base}}{{poster_pdf}}" download="Raj Creation poster (A4).pdf" data-i18n="poster.print">Print (A4 PDF)</a>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <section class="wrap">
+  <div class="price-cta" id="price-cta">
     <div>
       <h2 data-i18n="cta.title">Want the rate list?</h2>
       <p data-i18n="cta.text">Message us on WhatsApp and we'll send you the rate list link straight away.</p>
     </div>
     <a class="btn primary wa-link" href="#" data-wa="Hi, please share the rate list." data-i18n="cta.btn">Get rates on WhatsApp</a>
+  </div>
   </section>
 </main>
 {{footer}}
