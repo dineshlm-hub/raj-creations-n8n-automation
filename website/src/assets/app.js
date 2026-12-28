@@ -436,7 +436,7 @@
     let priceHtml = '';
     if (rates) {
       priceHtml = it.rates.length
-        ? `<div class="v-rates">${it.rates.map((r) => rateRow(r)).join('')}</div><p class="muted small"><b>${esc(tr('noBreak'))}</b> ${esc(tr('itemMinShort'))} ${esc(typeText())}</p>`
+        ? `<div class="v-rates">${it.rates.map((r) => rateRow(r)).join('')}</div><p class="notice nobreak"><b>${esc(tr('noBreak'))}</b> ${esc(tr('itemMinShort'))} ${esc(typeText())}</p>`
         : `<p class="muted">${esc(tr('por'))} – <a href="${waUrl(`Hi, what is the rate for item ${title(it)}?`)}" target="_blank" rel="noopener">${esc(tr('askWa'))}</a>.</p>`;
     }
     if (!rates) priceHtml = `<a class="btn wa block" href="${waUrl(`Hi, please share the rate for item ${title(it)}.`)}" target="_blank" rel="noopener">${esc(tr('askRate', { code: title(it) }))}</a>`;
