@@ -223,8 +223,8 @@ def render_app_icons():
         "scope": "/",
         "display": "standalone",
         "orientation": "portrait",
-        "background_color": "#FAF6F1",
-        "theme_color": "#FAF6F1",
+        "background_color": "#FFF8F7",
+        "theme_color": "#FFF8F7",
         "icons": icons,
         "shortcuts": [
             {"name": c["name"], "short_name": c["name"].split(",")[0], "url": f"/{c['id']}/"} for c in CATEGORIES
@@ -500,6 +500,21 @@ def poster_assets():
             (("poster_jpg", "raj-creation-poster.jpg"), ("poster_pdf", "raj-creation-poster.pdf"), ("poster_img", "poster-480.webp"))}
 
 
+MOOD_DIR = SRC / "images"  # mood pictures for the banners (made with an image generator; not catalogue items)
+
+
+def mood_assets():
+    """Banner pictures: a portrait crop of the lifestyle photo for the home banner, and the flat lay used behind
+    the page headers and the rate-list call-out."""
+    dst = OUT / "assets"
+    im = Image.open(MOOD_DIR / "mood-lifestyle.jpg").convert("RGB")
+    w = round(im.height * 4 / 5)
+    left = min(max(round(im.width * 0.545) - w // 2, 0), im.width - w)  # centred on the hair and clip
+    im.crop((left, 0, left + w, im.height)).save(dst / "hero-mood.webp", "WEBP", quality=82, method=6)
+    Image.open(MOOD_DIR / "flatlay.jpg").convert("RGB").save(dst / "flatlay.webp", "WEBP", quality=78, method=6)
+    return {"hero_photo": f"assets/hero-mood.webp?v={ver(dst / 'hero-mood.webp')}"}
+
+
 def render_hero_tiles(catalogue):
     """Six square product photos for the home banner: img/hero/<item id>.webp (480 px), cut from each item's first
     photo without the standard frame's margin, so the banner shows the products edge to edge. Items in HERO_PICKS
@@ -682,7 +697,7 @@ def main():
     hero = render_hero_tiles(catalogue)
     n_items = sum(len(c["items"]) for c in catalogue["categories"])
     min_order = min(x["mov"] for x in config.BUSINESS_TYPES if x.get("mov"))  # the smallest order anyone can place
-    home_vars = {**poster_assets(), "designs": n_items // 10 * 10, "mov": f"₹{min_order:,}",
+    home_vars = {**poster_assets(), **mood_assets(), "designs": n_items // 10 * 10, "mov": f"₹{min_order:,}",
                  "share_text": urllib.parse.quote(f"Raj Creation – wholesale hair accessories. Catalogue and rates: {config.SITE_URL}")}
     fill = prerender(catalogue, i18n_en(), nav, hero)
     fill["css"] = css
@@ -693,7 +708,7 @@ def main():
                       ("v_playfair", "assets/fonts/playfair-latin.woff2"), ("v_orders", "assets/orders.js"),
                       ("v_desk", "assets/desk.js")):
         fill[key] = ver(OUT / path)
-    n_core, n_photos = write_service_worker(catalogue, fill, nav, ["/" + h["src"] for h in hero] + ["/" + home_vars["poster_img"]])
+    n_core, n_photos = write_service_worker(catalogue, fill, nav, ["/" + h["src"] for h in hero] + ["/" + home_vars["poster_img"], "/" + home_vars["hero_photo"], "/assets/flatlay.webp"])
     for name in (".htaccess", "robots.txt", "404.html"):
         if (SRC / name).exists():
             shutil.copy(SRC / name, OUT / name)
