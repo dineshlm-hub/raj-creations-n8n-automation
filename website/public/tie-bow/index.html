@@ -618,10 +618,90 @@ body { background: radial-gradient(1100px 520px at 100% -8%, #ffe6ef 0%, rgba(25
 .foot-links a, .foot a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: #e9a3bb; }
 .foot a:hover { color: var(--accent); }
 .site-footer .wa-link { color: var(--accent-dark); font-weight: 700; }
+
+
+/* =====================================================================
+   Colour-coded options: each category, price level and tab has its own
+   colour (--c main, --c2 light end of the gradient, --c-soft tint,
+   --c-ink text), and the chosen one fills with a moving gradient.
+   ===================================================================== */
+[data-cat="clutchers"], [data-tab="clutchers"] { --c: #e0457b; --c2: #ff9ec0; --c-soft: #ffe8f0; --c-ink: #a8204f; }
+[data-cat="scrunchies"], [data-tab="scrunchies"] { --c: #8b5cf6; --c2: #c9b0ff; --c-soft: #f1eaff; --c-ink: #5b3cc4; }
+[data-cat="tie-bow"], [data-tab="tie-bow"] { --c: #f2643a; --c2: #ffb48f; --c-soft: #fff0e8; --c-ink: #b1420f; }
+[data-tab="all"], [data-tab="other"], [data-cat="other"] { --c: #c2387a; --c2: #8b5cf6; --c-soft: #fbeef6; --c-ink: #7a2456; }
+.cat-nav a.rates-link { --c: #10a370; --c2: #6ee7b7; --c-soft: #dcf7ec; --c-ink: #066b49; }
+[data-type="other"] { --c: #e0457b; --c2: #ff9ec0; --c-soft: #ffe8f0; --c-ink: #a8204f; }
+[data-type="reseller"] { --c: #8b5cf6; --c2: #c9b0ff; --c-soft: #f1eaff; --c-ink: #5b3cc4; }
+[data-type="retailer"] { --c: #0e9bd8; --c2: #7dd3fc; --c-soft: #e2f4fd; --c-ink: #075985; }
+[data-type="wholesaler"] { --c: #e8930c; --c2: #fcd34d; --c-soft: #fff4d6; --c-ink: #8a4b00; }
+@keyframes flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(242, 184, 75, .45); } 50% { box-shadow: 0 0 0 6px rgba(242, 184, 75, 0); } }
+@keyframes shimmer { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+
+/* header categories and rate-list tabs */
+.cat-nav a[data-cat], .cat-nav a.rates-link, .rate-tabs button {
+  background: var(--c-soft); border: 1.5px solid var(--c2); color: var(--c-ink); font-weight: 700;
+  transition: transform .15s, box-shadow .15s, background .2s; }
+.cat-nav a[data-cat]:hover, .cat-nav a.rates-link:hover, .rate-tabs button:hover {
+  transform: translateY(-1px); border-color: var(--c); box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 28%, transparent); }
+.cat-nav a[aria-current="page"], .rate-tabs button[aria-pressed="true"] {
+  color: #fff; border-color: transparent; background: linear-gradient(120deg, var(--c), color-mix(in srgb, var(--c) 62%, var(--c2)), var(--c)); background-size: 220% 220%; text-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+  animation: flow 6s ease infinite; box-shadow: 0 8px 20px color-mix(in srgb, var(--c) 38%, transparent); }
+.cat-nav a.rates-link::before { background: #fff; color: var(--c); box-shadow: 0 0 0 1.5px var(--c2); }
+
+/* price levels */
+.levels button { background: var(--c-soft); border: 2px solid var(--c2); border-radius: 14px; transition: transform .15s, box-shadow .15s; }
+.levels button b { color: var(--c-ink); }
+.levels button small { color: color-mix(in srgb, var(--c-ink) 80%, #fff); }
+.levels button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px color-mix(in srgb, var(--c) 25%, transparent); }
+.levels button[aria-pressed="true"] { border-color: transparent; background: linear-gradient(120deg, var(--c), color-mix(in srgb, var(--c) 62%, var(--c2)), var(--c)); background-size: 220% 220%; text-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+  animation: flow 6s ease infinite; box-shadow: 0 10px 24px color-mix(in srgb, var(--c) 40%, transparent); }
+.levels button[aria-pressed="true"] b, .levels button[aria-pressed="true"] small { color: #fff; }
+.levels button .tag { background: #fff; color: var(--ok); box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+.levels .type-locked { background: linear-gradient(120deg, #e0457b, #ff9ec0); border: 0; color: #fff; }
+.levels .type-locked b, .levels .type-locked small { color: #fff; }
+
+/* category cards (home) and category pages */
+.cat-card[data-cat] { border-top: 5px solid var(--c); }
+.cat-card[data-cat] h3 { color: var(--c-ink); }
+.cat-card[data-cat] img { background: var(--c-soft); }
+.cat-card[data-cat] .count { background: linear-gradient(120deg, var(--c), var(--c2)); color: #fff; box-shadow: 0 4px 10px color-mix(in srgb, var(--c) 30%, transparent); }
+.cat-card[data-cat]:hover { border-color: var(--c2); border-top-color: var(--c); box-shadow: 0 18px 36px color-mix(in srgb, var(--c) 22%, transparent); }
+body[data-page="category"] .page-head { border-color: var(--c2); }
+body[data-page="category"] .page-head::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: linear-gradient(180deg, var(--c), var(--c2)); }
+body[data-page="category"] .page-head h1 { color: var(--c-ink); }
+body[data-page="category"] .card:hover { border-color: var(--c2); box-shadow: 0 14px 30px color-mix(in srgb, var(--c) 20%, transparent); }
+body[data-page="category"] .card .more { background: linear-gradient(120deg, var(--c), var(--c2)); color: #fff; }
+.rl-h[data-cat] { display: flex; align-items: center; gap: 10px; color: var(--c-ink); }
+.rl-h[data-cat]::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--c), var(--c2)); box-shadow: 0 0 0 4px var(--c-soft); }
+
+/* important details */
+.notice.promo { background: linear-gradient(110deg, #fff3d6 0%, #fff3d6 35%, #ffe2a0 50%, #fff3d6 65%, #fff3d6 100%); background-size: 250% 100%;
+  animation: shimmer 7s linear infinite; border-color: #f3cf7e; border-left: 5px solid #e8930c; color: #5c3a06; }
+.notice.promo b { color: #a85a00; }
+.notice.nobreak { background: linear-gradient(120deg, #ffe3ee, #fff5f9); border: 1px solid #f9c4d6; border-left: 5px solid #e0457b; color: #7d1a3f; }
+.notice.nobreak strong, .notice.nobreak b { color: #c21f5b; }
+.notice.min8 { background: linear-gradient(120deg, #ece3ff, #f8f4ff); border-color: #d6c6ff; border-left-color: #8b5cf6; color: #3f2a87; }
+.notice.min8 strong, .notice.min8 b { color: #6a3fe0; }
+.hero .facts li:not(.key) { background: linear-gradient(120deg, #ffe3ee, #fff); border-color: #f9c4d6; }
+.hero .facts li.key { background: linear-gradient(120deg, #fff0c2, #ffe2a0, #fff0c2); background-size: 220% 220%; border-color: #f2b84b;
+  animation: flow 5s ease infinite, glow 2.6s ease-in-out infinite; }
+.perks li:nth-child(1) b { background-image: linear-gradient(90deg, #d6336c, #ff7a59); }
+.perks li:nth-child(2) b { background-image: linear-gradient(90deg, #6a4fc0, #d6336c); }
+.perks li:nth-child(3) b { background-image: linear-gradient(90deg, #b45f00, #f2643a); }
+.perks li b { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.pack { background: linear-gradient(120deg, #ffe0ec, #fff0f6); border-color: #f7b3cb; color: #a8204f; }
+.bulk { background: linear-gradient(120deg, #ffefc2, #fff7df); border-color: #f2c25a; color: #8a4b00; }
+.rrow .r-rate, .lb-rate .r-rate { color: #078a4b; }
+.cart-count { background: linear-gradient(135deg, #e0457b, #ff7a59); box-shadow: 0 2px 6px rgba(224, 69, 123, .4); }
+.totals .row.gst { background: linear-gradient(120deg, #fff0c2, #fff7df); color: #8a4b00; }
+.add-btn { color: var(--accent); border-color: #f4a6c2; background: #fff; }
+.add-btn:hover { background: linear-gradient(120deg, #ffe3ee, #fff); border-color: var(--accent); }
+.stepper { border-color: #f4a6c2; }
 </style>
 <script>window.RC_CONFIG = {"whatsapp": "919322702543", "phoneDisplay": "+91 91122 96139", "types": [{"id": "other", "pct": 30, "mov": 5000}, {"id": "reseller", "pct": 30, "mov": 5000}, {"id": "retailer", "pct": 15, "mov": 12000, "open": true}, {"id": "wholesaler", "pct": 0, "carton": true, "open": true}], "carton": {"box": {"min": 90, "max": 90}, "packet": {"min": 70, "max": 70}, "fee": 400}, "gst": 5, "itemMin": {"below": 12000, "packets": 8}};try{if(localStorage.getItem("rc_token"))document.documentElement.classList.add("has-rates")}catch(e){}</script>
 <script src="../assets/i18n.js?v=69d15dab" defer></script>
-<script src="../assets/app.js?v=6130dea8" defer></script>
+<script src="../assets/app.js?v=ea74be2e" defer></script>
 
 </head>
 <body data-page="category" data-cat="tie-bow" data-base="../">

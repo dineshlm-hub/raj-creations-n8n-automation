@@ -748,7 +748,7 @@
     for (const r of list) {
       if (rateTab === 'all' && !q && r.cat !== lastCat) {
         lastCat = r.cat;
-        h += `<h2>${esc(catName(r.cat))}</h2>`;
+        h += `<h2 class="rl-h" data-cat="${esc(r.cat)}">${esc(catName(r.cat))}</h2>`;
       }
       h += rateRow(r, { photo: true });
     }

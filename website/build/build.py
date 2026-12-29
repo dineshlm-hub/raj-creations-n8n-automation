@@ -572,7 +572,7 @@ def prerender(catalogue, en, nav, hero=()):
     out["promo"] = f"<b>{e(tr('promo.title'))}</b> " + e(tr("promo.text", x=f"₹{open_mov:,}", b=config.CARTON["box"]["min"], p=config.CARTON["packet"]["min"]))
     FIRST, LAZY = 'fetchpriority="high"', 'loading="lazy"'
     out["catcards"] = "".join(
-        f'<a class="cat-card" href="{{{{base}}}}{c["id"]}/"><img src="{{{{base}}}}{c["cover"]}" '
+        f'<a class="cat-card" data-cat="{c["id"]}" href="{{{{base}}}}{c["id"]}/"><img src="{{{{base}}}}{c["cover"]}" '
         f'srcset="{{{{base}}}}{c["coverS"]} 240w, {{{{base}}}}{c["cover"]} 480w" sizes="(min-width: 720px) 400px, 112px" alt="{e(cats[c["id"]][0])}" '
         f'{FIRST if i == 0 else LAZY} width="480" height="480">'
         f'<div><h3>{e(cats[c["id"]][0])}</h3><p>{e(cats[c["id"]][1])}</p><span class="count">{e(tr("items", n=len(c["items"])))}</span></div></a>'
